@@ -1,9 +1,9 @@
 {
-  "name": "ihatepdf-desktop",
-  "productName": "ihatepdf",
+  "name": "i-despise-pdf-desktop",
+  "productName": "I-despise-pdf",
   "version": "1.0.0",
   "description": "Offline PDF toolkit — every tool runs on your computer",
-  "author": "ihatepdf",
+  "author": "I-despise-pdf",
   "license": "MIT",
   "private": true,
   "main": "main.cjs",

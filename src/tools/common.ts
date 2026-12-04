@@ -28,7 +28,7 @@ export async function loadPdf(f: InputFile | Uint8Array, opts: { password?: stri
 }
 
 export async function savePdf(doc: PDFDocument): Promise<Uint8Array> {
-  doc.setProducer('ihatepdf (offline)');
+  doc.setProducer('I-despise-pdf (offline)');
   doc.setModificationDate(new Date());
   return doc.save({ useObjectStreams: true });
 }

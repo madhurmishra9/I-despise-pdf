@@ -10,11 +10,11 @@ Publishing has to happen through **your own** developer accounts. Each store req
 
 ## 0. Before the first release
 
-- [ ] Confirm you have the right to use the "ihatepdf" name and branding. Store reviewers reject apps that appear to impersonate another product.
+- [ ] Confirm you have the right to use the "I-despise-pdf" name and branding. Store reviewers reject apps that appear to impersonate another product.
 - [ ] Host the privacy policy at a public URL. Enabling GitHub Pages for the `docs/` folder publishes `docs/privacy.html` at `https://<user>.github.io/<repo>/privacy.html`.
-- [ ] Optional: change the bundle ID `cv.ihatepdf.app` (in `capacitor.config.ts`, `android/app/build.gradle` and the Xcode project). It cannot be changed after the first upload.
+- [ ] Optional: change the bundle ID `io.github.madhurmishra9.idespisepdf` (in `capacitor.config.ts`, `android/app/build.gradle` and the Xcode project). It cannot be changed after the first upload.
 
-## 1. Android (ihatepdfonapk)
+## 1. Android (I-despise-pdf)
 
 ### Create the upload key (once; keep it safe forever)
 
@@ -38,7 +38,7 @@ Local alternative: create `android/keystore.properties` (git-ignored) containing
 
 ### Play Console steps
 
-1. Create app › name **ihatepdfonapk** › App › Free.
+1. Create app › name **I-despise-pdf** › App › Free.
 2. Fill **App content**: privacy policy URL, ads (No), app access (no login), content rating, target audience, data safety. All answers are in `docs/STORE_LISTING.md`.
 3. Fill the **Main store listing** with the text from `docs/STORE_LISTING.md`, plus the icon and screenshots.
 4. Testing › Closed testing › upload the `.aab`, add 12+ testers, run for 14 days (new personal accounts only).
@@ -46,12 +46,12 @@ Local alternative: create `android/keystore.properties` (git-ignored) containing
 
 Technical requirements already met: target SDK 37 (Android 17), 64-bit only (no native libraries), no cleartext traffic, backups disabled, no ad ID, minified release build.
 
-## 2. iOS (ihatepdfonios)
+## 2. iOS (I-despise-pdf)
 
 ### One-time setup
 
-1. In [Certificates, IDs & Profiles](https://developer.apple.com/account/resources/identifiers/list), register the App ID `cv.ihatepdf.app` with no extra capabilities.
-2. In [App Store Connect](https://appstoreconnect.apple.com), go to My Apps › + › New App › name **ihatepdfonios**, bundle ID `cv.ihatepdf.app`, SKU `ihatepdfonios`.
+1. In [Certificates, IDs & Profiles](https://developer.apple.com/account/resources/identifiers/list), register the App ID `io.github.madhurmishra9.idespisepdf` with no extra capabilities.
+2. In [App Store Connect](https://appstoreconnect.apple.com), go to My Apps › + › New App › name **I-despise-pdf**, bundle ID `io.github.madhurmishra9.idespisepdf`, SKU `I-despise-pdf`.
 3. Go to Users and Access › Integrations › App Store Connect API › generate a key with the **Admin** role. Admin is needed for cloud signing. Download the `.p8` file.
 4. Add these GitHub secrets:
 

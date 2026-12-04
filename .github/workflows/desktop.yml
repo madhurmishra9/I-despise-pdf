@@ -74,7 +74,7 @@ jobs:
           xvfb-run -a node tests/desktop-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: ihatepdf-${{ matrix.target }}
+          name: I-despise-pdf-${{ matrix.target }}
           if-no-files-found: error
           path: |
             desktop/release/*.exe
@@ -100,4 +100,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
-            --title "ihatepdf ${GITHUB_REF_NAME}" --generate-notes
+            --title "I-despise-pdf ${GITHUB_REF_NAME}" --generate-notes
