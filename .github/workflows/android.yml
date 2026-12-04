@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   build:
+    name: Android build
     runs-on: ubuntu-latest
     env:
       HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
@@ -56,6 +57,7 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
 
   test:
+    name: Web tests (every tool, offline)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

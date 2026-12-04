@@ -67,6 +67,8 @@ CI builds all three on every push (Actions › *Desktop installers* › Artifact
 
 ## Release
 
+Changes reach `main` only through reviewed pull requests; see [docs/REPO_SECURITY.md](docs/REPO_SECURITY.md).
+
 See [docs/PUBLISHING.md](docs/PUBLISHING.md) for signing, CI secrets and the store submission checklists. Store listing copy is in [docs/STORE_LISTING.md](docs/STORE_LISTING.md), and the privacy policy is in [docs/privacy.html](docs/privacy.html).
 
 ## License
