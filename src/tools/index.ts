@@ -1,6 +1,7 @@
 import { compress, pdfSize, repair } from './optimize';
 import { grayscale, imagesToPdf, pdfToImages, pdfToText } from './convert';
 import { csvToPdf, epubToPdf, mdToPdf, thumbmark, txtToPdf } from './create';
+import { editPdf } from './editpdf';
 import { crop, flatten, metadata, pageNumbers, watermark } from './edit';
 import { extractImages, pdfToEpub, pdfToExcel, pdfToHtml, pdfToTiff } from './export';
 import { fillForm } from './form';
@@ -14,7 +15,7 @@ import { bates, headerFooter, invert } from './stamp';
 import type { Tool } from './types';
 
 export const TOOLS: Tool[] = [
-  merge, split, compress, organize, imagesToPdf, pdfToImages, sign, ocr,
+  merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
   rotate, remove, extract, watermark, pageNumbers, protect, unlock,
   pdfToText, grayscale, crop, metadata, flatten, repair,
   // Organize

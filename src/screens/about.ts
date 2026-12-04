@@ -18,6 +18,7 @@ export function renderAbout(root: HTMLElement) {
         h('li', null, 'The app works with no internet connection at all.'),
         h('li', null, 'No accounts, no analytics, no ads, no tracking, no cookies.'),
         h('li', null, 'The app only reads the files you pick, and only saves files when you tap Save or Share.'),
+        h('li', null, 'Your settings and recently used tools are stored only on this device. Reset them any time in Settings.'),
       ),
       h('h3', null, 'Where are my files?'),
       h('p', null, 'On Android, saved files go to Documents/I-despise-pdf. On iPhone and iPad, open the Files app › On My iPhone › I-despise-pdf. Use Share to send a file straight to another app, Drive, iCloud or email. On Windows, macOS and Linux, Save as… lets you choose the folder.'),

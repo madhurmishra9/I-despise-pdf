@@ -11,15 +11,17 @@ Everything runs on the device. No uploads, no account, no ads, no analytics, and
 
 The same app also ships as **desktop installers**: Windows `.exe`, macOS `.dmg`, and Linux AppImage / `.deb`. See [docs/DESKTOP.md](docs/DESKTOP.md).
 
-## Tools (49)
+## Tools (50)
 
 | Category | Tools |
 |---|---|
 | Organize | Merge · Split · Split by text · Split by bookmarks · Split in half · Split by size · Remove pages · Extract pages · Organize (drag, rotate, delete, insert blank) · Rotate · Flip · Pages per sheet (2/4/6/9/16-up) · Alternate & mix · PDFs to ZIP |
 | Optimize | Compress · Repair · Why is my PDF so big? |
 | Convert | Images → PDF (JPG, PNG, HEIC, WebP…) · PDF → JPG / PNG · PDF → TIFF · PDF → text · PDF → Excel / CSV (tables) · PDF → HTML · PDF → EPUB · Extract images · OCR (searchable PDF or text, English) · Grayscale · Text → PDF · Markdown → PDF · CSV → PDF · EPUB → PDF |
-| Edit | Sign (draw / type / image) · Fill PDF form · Watermark · Page numbers · Headers & footers · Bates numbering · Edit / remove metadata · Crop · Flatten forms · Invert colours (dark mode, sepia, high contrast) · Thumbmark maker |
+| Edit | **Edit PDF** (rewrite existing text, add text, draw, highlight, shapes, arrows, images, whiteout) · Sign (draw / type / image) · Fill PDF form · Watermark · Page numbers · Headers & footers · Bates numbering · Edit / remove metadata · Crop · Flatten forms · Invert colours (dark mode, sepia, high contrast) · Thumbmark maker |
 | Security & privacy | Protect (AES-256) · Unlock · Redact · Auto-redact PII (Aadhaar, PAN, cards, email, phone) · Privacy risk scanner · Redaction checker · File fingerprint (SHA-256, SHA-1, MD5) |
+
+**Settings** (gear icon on the home screen): light / dark / system theme, six accent colours, text size, reduce motion, vibration feedback, recently used tools, confirm-before-leaving, and default options for Images → PDF and Compress. Settings live only in the device's local storage.
 
 Results can be saved to the device (Android: `Documents/I-despise-pdf`; iOS: Files › On My iPhone › I-despise-pdf), shared through the system share sheet, or passed straight into another tool.
 

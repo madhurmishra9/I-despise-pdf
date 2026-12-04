@@ -1,5 +1,6 @@
 import { caption, h, icon, localMark } from '../lib/dom';
-import { TOOLS } from '../tools';
+import { recentTools, settings } from '../lib/settings';
+import { TOOLS, toolById } from '../tools';
 import { I } from '../tools/icons';
 import { CATEGORIES, type Category, type Tool } from '../tools/types';
 
@@ -41,12 +42,23 @@ export function renderHome(root: HTMLElement) {
         h('div', { class: 'brand' }, h('img', { src: './favicon.svg', alt: '', width: 28, height: 28 }), h('span', null, 'I-despise-', h('b', null, 'pdf'))),
         h('div', { class: 'brand-tools' },
           localMark('Offline'),
-          h('a', { class: 'icon-btn', href: '#/about', 'aria-label': 'About and privacy' }, icon(I.info, 20)))),
+          h('a', { class: 'icon-btn', href: '#/about', 'aria-label': 'About and privacy' }, icon(I.info, 20)),
+          h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': 'Settings' }, icon(I.settings, 20)))),
       h('h1', { class: 'hero' }, 'Fix your PDFs without uploading them'),
       h('p', { class: 'hero-sub' }, `Merge, split, compress, sign and ${TOOLS.length - 4} more tools that run on this device. No account, no ads, no internet needed.`),
       h('label', { class: 'search' }, icon(I.search, 18), search),
     )),
-    h('main', { class: 'home-main' }, h('div', { class: 'wrap' }, chips, grid, empty)),
+    h('main', { class: 'home-main' }, h('div', { class: 'wrap' }, recentRow(), chips, grid, empty)),
   );
   draw();
+}
+
+function recentRow() {
+  if (!settings().showRecent) return null;
+  const list = recentTools().map(toolById).filter((t): t is Tool => !!t);
+  if (!list.length) return null;
+  return h('section', { class: 'recent', 'aria-label': 'Recently used' },
+    h('h2', { class: 'section-title' }, icon(I.clock, 14), 'Recent'),
+    h('div', { class: 'chip-row scroll' }, ...list.map((t) =>
+      h('a', { class: 'chip recent-chip', href: `#/tool/${t.id}` }, icon(t.icon, 16), t.name))));
 }
