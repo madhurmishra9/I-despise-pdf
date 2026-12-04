@@ -4,12 +4,13 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { PDFDocument, StandardFonts, degrees, rgb } from '@cantoo/pdf-lib';
 import { preview } from 'vite';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const dir = join(tmpdir(), 'i-despise-pdf-e2e');
-mkdirSync(dir, { recursive: true });
+// A fresh, private (0700), randomly named directory for each run, so no other
+// local user can pre-create it or plant symlinks in it.
+const dir = mkdtempSync(join(tmpdir(), 'i-despise-pdf-e2e-'));
 
 async function makePdf(name, pages = 5, { rotateSecond = false, form = false } = {}) {
   const doc = await PDFDocument.create();
@@ -392,4 +393,6 @@ console.log(`\nBlocked external requests: ${blocked.length}${blocked.length ? '\
 console.log(`Console/page errors: ${errors.length}${errors.length ? '\n  ' + [...new Set(errors)].slice(0, 15).join('\n  ') : ''}`);
 const failed = results.filter((r) => r[0] === 'FAIL').length;
 console.log(`\n${results.length - failed}/${results.length} passed`);
+// Keep the outputs and failure screenshots only when something went wrong.
+if (failed) console.log(`Test files kept in ${dir}`); else rmSync(dir, { recursive: true, force: true });
 process.exit(failed || blocked.length || cspOrNet.length ? 1 : 0);
