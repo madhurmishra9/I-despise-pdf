@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   build:
+    name: iOS build
     runs-on: macos-latest
     env:
       HAS_ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 != '' }}

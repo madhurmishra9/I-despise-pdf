@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   build:
+    name: Desktop (${{ matrix.target }})
     strategy:
       fail-fast: false
       matrix:
