@@ -17,7 +17,7 @@ jobs:
     env:
       HAS_ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 24
