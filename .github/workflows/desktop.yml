@@ -1,0 +1,92 @@
+name: Desktop installers
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: macos-latest
+            target: mac
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    env:
+      # Code signing is optional: without these secrets the installers are
+      # built unsigned (Windows SmartScreen / macOS Gatekeeper will warn).
+      CSC_LINK: ${{ matrix.target == 'mac' && secrets.MAC_CERT_P12_BASE64 || secrets.WIN_CERT_PFX_BASE64 }}
+      CSC_KEY_PASSWORD: ${{ matrix.target == 'mac' && secrets.MAC_CERT_PASSWORD || secrets.WIN_CERT_PASSWORD }}
+      CSC_IDENTITY_AUTO_DISCOVERY: ${{ (matrix.target == 'mac' && secrets.MAC_CERT_P12_BASE64 != '') && 'true' || 'false' }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Build installers
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm ci
+          if [ "${{ matrix.target }}" = "mac" ] && [ -z "$CSC_LINK" ]; then
+            # No Developer ID certificate yet: ad-hoc sign so Apple Silicon Macs
+            # will run it (users right-click › Open the first time).
+            npm run prepare-web
+            npx electron-builder --mac --publish never -c.mac.identity=-
+          else
+            npm run dist:${{ matrix.target }}
+          fi
+      - name: Smoke-test the desktop app (Linux)
+        if: matrix.target == 'linux'
+        run: |
+          npm i --no-save playwright
+          xvfb-run -a node tests/desktop-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ihatepdf-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.dmg
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+
+  release:
+    # Tag a version (git tag v1.0.0 && git push --tags) to publish a GitHub
+    # Release with every installer attached.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
+            --title "ihatepdf ${GITHUB_REF_NAME}" --generate-notes

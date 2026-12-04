@@ -1,0 +1,69 @@
+appId: cv.ihatepdf.desktop
+productName: ihatepdf
+executableName: ihatepdf
+copyright: Copyright © 2026 ihatepdf
+artifactName: ihatepdf-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+  buildResources: build
+files:
+  - main.cjs
+  - preload.cjs
+  - www/**/*
+  - build/icon.png
+  - package.json
+asar: true
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ihatepdf
+  uninstallDisplayName: ihatepdf
+  artifactName: ihatepdf-${version}-windows-${arch}-setup.${ext}
+
+mac:
+  target:
+    - target: dmg
+      arch: [universal]
+  category: public.app-category.productivity
+  icon: build/icon.png
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+dmg:
+  artifactName: ihatepdf-${version}-macos-universal.${ext}
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64, arm64]
+    - target: deb
+      arch: [x64, arm64]
+  category: Office
+  icon: build/icon.png
+  maintainer: ihatepdf <noreply@github.com>
+  synopsis: Offline PDF toolkit
+  description: Merge, split, compress, sign, OCR and more. Every tool runs on your computer; nothing is uploaded.
+deb:
+  artifactName: ihatepdf-${version}-linux-${arch}.${ext}
+appImage:
+  artifactName: ihatepdf-${version}-linux-${arch}.${ext}
+
+# No auto-update feed: the app never contacts a server.
+publish: []

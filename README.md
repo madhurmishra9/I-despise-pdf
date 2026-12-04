@@ -9,6 +9,8 @@ A free, offline PDF toolkit for phones and tablets, built from one codebase as t
 
 Everything runs on the device. No uploads, no account, no ads, no analytics, and it works with no internet connection.
 
+The same app also ships as **desktop installers**: Windows `.exe`, macOS `.dmg`, and Linux AppImage / `.deb`. See [docs/DESKTOP.md](docs/DESKTOP.md).
+
 ## Tools (21)
 
 | Organize | Optimize | Convert | Edit | Security |
@@ -53,6 +55,15 @@ npx cap open android         # Android Studio
 npx cap open ios             # Xcode (macOS only)
 cd android && ./gradlew assembleDebug   # APK without Android Studio
 ```
+
+## Desktop
+
+```bash
+npm run build && cd desktop && npm ci && npm start      # run
+npm run dist:linux   # or dist:win / dist:mac           # installers in desktop/release/
+```
+
+CI builds all three on every push (Actions › *Desktop installers* › Artifacts). Tagging `v*` publishes a GitHub Release with the installers.
 
 ## Release
 

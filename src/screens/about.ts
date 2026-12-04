@@ -20,7 +20,7 @@ export function renderAbout(root: HTMLElement) {
         h('li', null, 'The app only reads the files you pick, and only saves files when you tap Save or Share.'),
       ),
       h('h3', null, 'Where are my files?'),
-      h('p', null, 'On Android, saved files go to Documents/ihatepdf. On iPhone and iPad, open the Files app › On My iPhone › ihatepdfonios. Use Share to send a file straight to another app, Drive, iCloud or email.'),
+      h('p', null, 'On Android, saved files go to Documents/ihatepdf. On iPhone and iPad, open the Files app › On My iPhone › ihatepdfonios. Use Share to send a file straight to another app, Drive, iCloud or email. On Windows, macOS and Linux, Save as… lets you choose the folder.'),
       h('h3', null, 'Open-source components'),
       h('p', { class: 'small muted' }, 'Built with pdf-lib (@cantoo/pdf-lib, MIT), PDF.js (Apache-2.0), Tesseract.js and Tesseract OCR (Apache-2.0), fflate (MIT) and Capacitor (MIT).'),
     ),
