@@ -1,8 +1,8 @@
-appId: cv.ihatepdf.desktop
-productName: ihatepdf
-executableName: ihatepdf
-copyright: Copyright © 2026 ihatepdf
-artifactName: ihatepdf-${version}-${os}-${arch}.${ext}
+appId: io.github.madhurmishra9.idespisepdf.desktop
+productName: I-despise-pdf
+executableName: i-despise-pdf
+copyright: Copyright © 2026 I-despise-pdf
+artifactName: I-despise-pdf-${version}-${os}-${arch}.${ext}
 directories:
   output: release
   buildResources: build
@@ -32,9 +32,9 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: ihatepdf
-  uninstallDisplayName: ihatepdf
-  artifactName: ihatepdf-${version}-windows-${arch}-setup.${ext}
+  shortcutName: I-despise-pdf
+  uninstallDisplayName: I-despise-pdf
+  artifactName: I-despise-pdf-${version}-windows-${arch}-setup.${ext}
 
 mac:
   target:
@@ -47,7 +47,7 @@ mac:
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
 dmg:
-  artifactName: ihatepdf-${version}-macos-universal.${ext}
+  artifactName: I-despise-pdf-${version}-macos-universal.${ext}
 
 linux:
   target:
@@ -57,13 +57,13 @@ linux:
       arch: [x64, arm64]
   category: Office
   icon: build/icon.png
-  maintainer: ihatepdf <noreply@github.com>
+  maintainer: I-despise-pdf <noreply@github.com>
   synopsis: Offline PDF toolkit
   description: Merge, split, compress, sign, OCR and more. Every tool runs on your computer; nothing is uploaded.
 deb:
-  artifactName: ihatepdf-${version}-linux-${arch}.${ext}
+  artifactName: I-despise-pdf-${version}-linux-${arch}.${ext}
 appImage:
-  artifactName: ihatepdf-${version}-linux-${arch}.${ext}
+  artifactName: I-despise-pdf-${version}-linux-${arch}.${ext}
 
 # No auto-update feed: the app never contacts a server.
 publish: []

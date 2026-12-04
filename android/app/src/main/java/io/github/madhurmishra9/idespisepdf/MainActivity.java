@@ -1,4 +1,4 @@
-package cv.ihatepdf.app;
+package io.github.madhurmishra9.idespisepdf;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

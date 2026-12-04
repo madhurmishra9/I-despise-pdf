@@ -1,11 +1,11 @@
-# ihatepdf mobile
+# I-despise-pdf
 
 A free, offline PDF toolkit for phones and tablets, built from one codebase as two store apps:
 
 | Platform | Store name | Bundle / package ID |
 |---|---|---|
-| Android (Google Play) | **ihatepdfonapk** | `cv.ihatepdf.app` |
-| iOS / iPadOS (App Store) | **ihatepdfonios** | `cv.ihatepdf.app` |
+| Android (Google Play) | **I-despise-pdf** | `io.github.madhurmishra9.idespisepdf` |
+| iOS / iPadOS (App Store) | **I-despise-pdf** | `io.github.madhurmishra9.idespisepdf` |
 
 Everything runs on the device. No uploads, no account, no ads, no analytics, and it works with no internet connection.
 
@@ -22,7 +22,7 @@ The same app also ships as **desktop installers**: Windows `.exe`, macOS `.dmg`,
 | Organize (drag, rotate, delete, insert blank) | | Grayscale PDF | Crop PDF | |
 | Rotate PDF | | | Flatten forms | |
 
-Results can be saved to the device (Android: `Documents/ihatepdf`; iOS: Files › On My iPhone › ihatepdfonios), shared through the system share sheet, or passed straight into another tool.
+Results can be saved to the device (Android: `Documents/I-despise-pdf`; iOS: Files › On My iPhone › I-despise-pdf), shared through the system share sheet, or passed straight into another tool.
 
 **Not included:** converting Word, Excel or PowerPoint files to and from PDF. Doing that offline needs a full office engine, which is not practical inside a phone app.
 

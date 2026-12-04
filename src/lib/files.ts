@@ -96,16 +96,16 @@ export async function saveOutput(o: Output): Promise<string> {
   if (isNative()) {
     if (Capacitor.getPlatform() === 'android') {
       try {
-        await writeNative(o, Directory.Documents, 'ihatepdf');
-        return 'Saved to Documents/ihatepdf';
+        await writeNative(o, Directory.Documents, 'I-despise-pdf');
+        return 'Saved to Documents/I-despise-pdf';
       } catch {
         // Some devices refuse shared storage; fall back to the share sheet.
         await shareOutput(o);
         return 'Choose where to save it';
       }
     }
-    await writeNative(o, Directory.Documents, 'ihatepdf');
-    return 'Saved to Files › On My iPhone › ihatepdfonios';
+    await writeNative(o, Directory.Documents, 'I-despise-pdf');
+    return 'Saved to Files › On My iPhone › I-despise-pdf';
   }
   const url = URL.createObjectURL(new Blob([o.bytes as BlobPart], { type: o.mime }));
   const a = document.createElement('a');
