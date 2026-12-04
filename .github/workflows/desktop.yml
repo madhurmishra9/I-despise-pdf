@@ -1,0 +1,103 @@
+name: Desktop installers
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: macos-latest
+            target: mac
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    env:
+      # Code signing is optional: without these secrets the installers are
+      # built unsigned (Windows SmartScreen / macOS Gatekeeper will warn).
+      # They are only exported to electron-builder when non-empty, because it
+      # treats an empty CSC_LINK as a path.
+      MAC_CERT: ${{ secrets.MAC_CERT_P12_BASE64 }}
+      MAC_CERT_PASS: ${{ secrets.MAC_CERT_PASSWORD }}
+      WIN_CERT: ${{ secrets.WIN_CERT_PFX_BASE64 }}
+      WIN_CERT_PASS: ${{ secrets.WIN_CERT_PASSWORD }}
+      NOTARY_APPLE_ID: ${{ secrets.APPLE_ID }}
+      NOTARY_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      NOTARY_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Build installers
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm ci
+          npm run prepare-web
+          if [ "${{ matrix.target }}" = "mac" ]; then cert="$MAC_CERT"; pass="$MAC_CERT_PASS"; else cert="$WIN_CERT"; pass="$WIN_CERT_PASS"; fi
+          extra=""
+          if [ -n "$cert" ]; then
+            export CSC_LINK="$cert" CSC_KEY_PASSWORD="$pass"
+          else
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            # No Developer ID certificate yet: ad-hoc sign the Mac app so Apple
+            # Silicon Macs will run it (right-click › Open the first time).
+            if [ "${{ matrix.target }}" = "mac" ]; then extra="-c.mac.identity=-"; fi
+          fi
+          if [ -n "$NOTARY_APPLE_ID" ] && [ -n "$cert" ]; then
+            export APPLE_ID="$NOTARY_APPLE_ID" APPLE_APP_SPECIFIC_PASSWORD="$NOTARY_PASSWORD" APPLE_TEAM_ID="$NOTARY_TEAM_ID"
+          fi
+          npx electron-builder --${{ matrix.target }} --publish never $extra
+
+      - name: Smoke-test the desktop app (Linux)
+        if: matrix.target == 'linux'
+        run: |
+          npm i --no-save playwright
+          xvfb-run -a node tests/desktop-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ihatepdf-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.dmg
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+
+  release:
+    # Tag a version (git tag v1.0.0 && git push --tags) to publish a GitHub
+    # Release with every installer attached.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
+            --title "ihatepdf ${GITHUB_REF_NAME}" --generate-notes

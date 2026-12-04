@@ -1,0 +1,23 @@
+{
+  "name": "ihatepdf-desktop",
+  "productName": "ihatepdf",
+  "version": "1.0.0",
+  "description": "Offline PDF toolkit — every tool runs on your computer",
+  "author": "ihatepdf",
+  "license": "MIT",
+  "private": true,
+  "main": "main.cjs",
+  "homepage": "https://github.com/madhurmishra9/i-despise-pdf",
+  "scripts": {
+    "prepare-web": "node prepare-web.cjs",
+    "start": "npm run prepare-web && electron .",
+    "dist": "npm run prepare-web && electron-builder --publish never",
+    "dist:linux": "npm run prepare-web && electron-builder --linux --publish never",
+    "dist:win": "npm run prepare-web && electron-builder --win --publish never",
+    "dist:mac": "npm run prepare-web && electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -33,6 +33,17 @@ export function toInputFile(file: File): InputFile {
 
 export const isNative = () => Capacitor.isNativePlatform();
 
+interface DesktopBridge {
+  platform: string;
+  saveFile(name: string, bytes: Uint8Array): Promise<string | null>;
+  showInFolder(path: string): Promise<void>;
+}
+/** Present only in the Windows / macOS / Linux desktop app. */
+export const desktop = (globalThis as any).desktop as DesktopBridge | undefined;
+
+/** Whether a system share sheet exists (phones; not desktop). */
+export const canShare = () => isNative() || (!desktop && typeof navigator.share === 'function');
+
 export function baseName(name: string): string {
   return name.replace(/\.[^./\\]+$/, '') || 'document';
 }
@@ -77,6 +88,11 @@ async function writeNative(o: Output, directory: Directory, folder: string): Pro
 
 /** Save to the device. Returns a human description of where it went. */
 export async function saveOutput(o: Output): Promise<string> {
+  if (desktop) {
+    const path = await desktop.saveFile(o.name, o.bytes);
+    if (!path) throw new Error('cancelled');
+    return `Saved to ${path}`;
+  }
   if (isNative()) {
     if (Capacitor.getPlatform() === 'android') {
       try {

@@ -1,5 +1,5 @@
 import { formatBytes, h, icon, nextFrame, toast } from '../lib/dom';
-import { saveOutput, shareOutput, toInputFile, type InputFile, type Output } from '../lib/files';
+import { canShare, saveOutput, shareOutput, toInputFile, type InputFile, type Output } from '../lib/files';
 import { openPdf, renderThumb } from '../lib/pdfjs';
 import { UserError } from '../tools/common';
 import { I } from '../tools/icons';
@@ -188,7 +188,10 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
       const url = URL.createObjectURL(new Blob([first.bytes as BlobPart], { type: first.mime }));
       previewHost.append(h('img', { src: url, alt: 'Result preview', onload: () => URL.revokeObjectURL(url) }));
     }
-    const doSave = async (o: Output) => { try { toast(await saveOutput(o), 'ok'); } catch (e) { toast(errMsg(e), 'error'); } };
+    const doSave = async (o: Output) => {
+      try { toast(await saveOutput(o), 'ok'); }
+      catch (e) { if (!/cancel/i.test(String((e as any)?.message))) toast(errMsg(e), 'error'); }
+    };
     const doShare = async (o: Output) => { try { await shareOutput(o); } catch (e) { if (!/cancel/i.test(String((e as any)?.message))) toast(errMsg(e), 'error'); } };
 
     const pdfResults = outputs.filter((o) => o.mime === 'application/pdf');
@@ -208,9 +211,9 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
         h('ul', { class: 'file-list' }, ...outputs.map((o) => h('li', { class: 'file-row' },
           h('span', { class: 'file-meta' }, h('span', { class: 'file-name' }, o.name), h('span', { class: 'muted small' }, formatBytes(o.bytes.length))),
         ))),
-        h('div', { class: 'result-actions' },
-          h('button', { class: 'btn primary', onclick: () => doSave(first) }, icon(I.download, 20), 'Save'),
-          h('button', { class: 'btn secondary', onclick: () => doShare(first) }, icon(I.share, 20), 'Share')),
+        h('div', { class: 'result-actions' + (canShare() ? '' : ' single') },
+          h('button', { class: 'btn primary', onclick: () => doSave(first) }, icon(I.download, 20), canShare() ? 'Save' : 'Save as…'),
+          canShare() ? h('button', { class: 'btn secondary', onclick: () => doShare(first) }, icon(I.share, 20), 'Share') : null),
         h('button', { class: 'btn ghost', onclick: () => { files = []; draw(); } }, 'Start over'),
       ),
       next,
