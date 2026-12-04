@@ -1,0 +1,105 @@
+# Store listing copy
+
+## Names
+
+| | Google Play | App Store |
+|---|---|---|
+| App name (≤30 chars) | ihatepdfonapk | ihatepdfonios |
+| Subtitle (iOS, ≤30) | — | Offline PDF tools, no uploads |
+| Category | Productivity | Productivity (secondary: Business) |
+| Price | Free, no in-app purchases, no ads | Free, no in-app purchases, no ads |
+
+## Short description (Play, ≤80 chars)
+
+> Merge, split, compress, sign & OCR PDFs — 100% offline, nothing is uploaded.
+
+## Promotional text (iOS, ≤170 chars)
+
+> 21 PDF tools that run entirely on your iPhone or iPad. Merge, compress, sign, OCR and more — no uploads, no account, no ads, works in airplane mode.
+
+## Full description (both stores)
+
+```
+Every PDF tool you need — and your files never leave your phone.
+
+ihatepdf works completely offline. There are no uploads, no servers, no account, no ads and no tracking. Your documents stay private on your device.
+
+ORGANIZE
+• Merge PDF — combine files in any order
+• Split PDF — by ranges, single pages or every N pages
+• Organize — drag to reorder, rotate, delete or insert blank pages
+• Remove pages / Extract pages — tap the pages you want
+• Rotate PDF — all, odd, even or chosen pages
+
+OPTIMIZE
+• Compress PDF — lossless, or stronger compression for scans and photos
+• Repair PDF — recover damaged files
+
+CONVERT
+• Images to PDF — JPG, PNG, HEIC, WebP, with page size and margin options
+• PDF to JPG / PNG — screen, standard or print quality
+• PDF to text
+• OCR — turn scans into searchable, copyable PDFs (English)
+• Grayscale — print-friendly black and white
+
+EDIT
+• Sign PDF — draw, type or upload your signature and place it anywhere
+• Watermark — center, tiled, top or bottom, with any colour and opacity
+• Page numbers — 6 positions, several formats
+• Crop, Flatten forms, Edit or remove metadata
+
+SECURITY
+• Protect PDF — AES-256 password encryption with permission controls
+• Unlock PDF — remove a password you know
+
+Save results to your device, share them to any app, or send them straight into another tool.
+```
+
+## Keywords (iOS, ≤100 chars, comma-separated)
+
+```
+pdf,merge,split,compress,sign,ocr,scanner,converter,editor,jpg,offline,password,watermark
+```
+
+## Google Play — Data safety form
+
+- Does your app collect or share any of the required user data types? **No**
+- Is all user data encrypted in transit? **Not applicable** (no data is transmitted)
+- Do you provide a way for users to request that their data is deleted? **Not applicable** (no data collected)
+
+## Google Play — other declarations
+
+- **Ads:** No ads
+- **Content rating (IARC):** Utility/Productivity. Answer *No* to every content question → rated Everyone / PEGI 3
+- **Target audience:** 13+ (choosing an under-13 audience brings Families Policy requirements this utility does not need)
+- **App access:** All functionality is available without login
+- **Government app / financial features / health:** No
+- **Advertising ID:** No, the app does not use an advertising ID
+
+## App Store Connect — App Privacy
+
+- Data collection: **Data Not Collected**
+- Tracking: **No**
+
+## App Store Connect — other answers
+
+- **Age rating:** answer *None* to every question → 4+
+- **Sign-in required for review:** No
+- **Review notes:** "All features work offline with no account. To test, use any PDF from the Files app; for Images to PDF, use any photo."
+- **Export compliance (encryption):** see docs/PUBLISHING.md § Export compliance
+
+## Screenshots
+
+Required sizes:
+
+- iPhone 6.9" (1320×2868)
+- iPad 13" (2064×2752), because the app supports iPad
+- Play: at least 2 phone screenshots
+
+Capture the home screen, Merge (file list), Organize (page grid), Sign (placement), Compress result and OCR result. `npm run dev` with browser device emulation works for drafts; for final shots, use a simulator or a real device.
+
+## Assets in this repo
+
+- `assets/icon-only.png`: 1024×1024 App Store icon (no transparency)
+- `assets/store-icon-512.png`: 512×512 Play Store icon
+- Play feature graphic (1024×500): not included yet

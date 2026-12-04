@@ -1,0 +1,28 @@
+import { h, icon } from '../lib/dom';
+import { I } from '../tools/icons';
+import { TOOLS } from '../tools';
+
+declare const __APP_VERSION__: string;
+
+export function renderAbout(root: HTMLElement) {
+  root.append(
+    h('header', { class: 'bar' },
+      h('a', { class: 'icon-btn', href: '#/', 'aria-label': 'Back' }, icon(I.back, 22)),
+      h('h1', { class: 'bar-title' }, 'About & privacy')),
+    h('main', { class: 'page prose' },
+      h('div', { class: 'about-hero' }, h('img', { src: './favicon.svg', alt: '', width: 64, height: 64 }),
+        h('h2', null, 'ihatepdf'), h('p', { class: 'muted' }, `Version ${__APP_VERSION__} · ${TOOLS.length} tools`)),
+      h('h3', null, 'Your privacy'),
+      h('ul', null,
+        h('li', null, 'Every tool runs entirely on your device. Files are never uploaded anywhere.'),
+        h('li', null, 'The app works with no internet connection at all.'),
+        h('li', null, 'No accounts, no analytics, no ads, no tracking, no cookies.'),
+        h('li', null, 'The app only reads the files you pick, and only saves files when you tap Save or Share.'),
+      ),
+      h('h3', null, 'Where are my files?'),
+      h('p', null, 'On Android, saved files go to Documents/ihatepdf. On iPhone and iPad, open the Files app › On My iPhone › ihatepdfonios. Use Share to send a file straight to another app, Drive, iCloud or email.'),
+      h('h3', null, 'Open-source components'),
+      h('p', { class: 'small muted' }, 'Built with pdf-lib (@cantoo/pdf-lib, MIT), PDF.js (Apache-2.0), Tesseract.js and Tesseract OCR (Apache-2.0), fflate (MIT) and Capacitor (MIT).'),
+    ),
+  );
+}

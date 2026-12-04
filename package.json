@@ -1,0 +1,38 @@
+{
+  "name": "ihatepdf-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Offline PDF toolkit for Android (ihatepdfonapk) and iOS (ihatepdfonios)",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/copy-assets.mjs",
+    "dev": "node scripts/copy-assets.mjs && vite",
+    "build": "node scripts/copy-assets.mjs && tsc && vite build",
+    "preview": "vite preview",
+    "test": "node tests/e2e.mjs",
+    "sync": "npm run build && cap sync",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "fflate": "^0.8.3",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
