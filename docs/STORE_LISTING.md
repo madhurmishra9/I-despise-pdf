@@ -11,11 +11,11 @@
 
 ## Short description (Play, ≤80 chars)
 
-> Merge, split, compress, sign & OCR PDFs — 100% offline, nothing is uploaded.
+> Edit, merge, compress, sign & OCR PDFs — 100% offline, nothing is uploaded.
 
 ## Promotional text (iOS, ≤170 chars)
 
-> 21 PDF tools that run entirely on your iPhone or iPad. Merge, compress, sign, OCR and more — no uploads, no account, no ads, works in airplane mode.
+> 22 PDF tools that run entirely on your iPhone or iPad. Edit, merge, compress, sign, OCR and more — no uploads, no account, no ads, works in airplane mode.
 
 ## Full description (both stores)
 
@@ -43,6 +43,7 @@ CONVERT
 • Grayscale — print-friendly black and white
 
 EDIT
+• Edit PDF — rewrite existing text, add text, draw, highlight, shapes, arrows, images and whiteout
 • Sign PDF — draw, type or upload your signature and place it anywhere
 • Watermark — center, tiled, top or bottom, with any colour and opacity
 • Page numbers — 6 positions, several formats
@@ -53,6 +54,8 @@ SECURITY
 • Unlock PDF — remove a password you know
 
 Save results to your device, share them to any app, or send them straight into another tool.
+
+Make it yours: light, dark or system theme, six accent colours, larger text, reduced motion and default tool options in Settings.
 ```
 
 ## Keywords (iOS, ≤100 chars, comma-separated)

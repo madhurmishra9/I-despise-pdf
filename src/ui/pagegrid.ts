@@ -1,3 +1,4 @@
+import { haptic } from '../lib/settings';
 import { h, icon } from '../lib/dom';
 import type { InputFile } from '../lib/files';
 import { openPdf, renderThumb, isPasswordError, type PdfJsDoc } from '../lib/pdfjs';
@@ -163,7 +164,7 @@ function enableLongPressDrag(el: HTMLElement, grid: HTMLElement, onDrop: () => v
       const r = el.getBoundingClientRect();
       Object.assign(ghost.style, { width: `${r.width}px`, left: `${r.left}px`, top: `${r.top}px` });
       document.body.appendChild(ghost);
-      navigator.vibrate?.(15);
+      haptic(15);
     }, e.pointerType === 'mouse' ? 120 : 300);
   });
   el.addEventListener('pointermove', (e) => {

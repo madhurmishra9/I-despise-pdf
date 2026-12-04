@@ -1,6 +1,8 @@
-import { formatBytes, h, icon, nextFrame, toast } from '../lib/dom';
+import { confirmDialog, formatBytes, h, icon, nextFrame, toast } from '../lib/dom';
 import { canShare, saveOutput, shareOutput, toInputFile, type InputFile, type Output } from '../lib/files';
+import { setLeaveGuard } from '../lib/nav';
 import { openPdf, renderThumb } from '../lib/pdfjs';
+import { rememberTool, settings } from '../lib/settings';
 import { UserError } from '../tools/common';
 import { I } from '../tools/icons';
 import { TOOLS } from '../tools';
@@ -22,6 +24,12 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
   let panel: CustomPanel | null = null;
   let panelFor = '';
   const opts: Record<string, any> = Object.fromEntries((tool.fields ?? []).map((f) => [f.key, f.default]));
+  // User-chosen defaults from Settings.
+  if (tool.id === 'jpg-to-pdf' && 'size' in opts) opts.size = settings().defaultPageSize;
+  if (tool.id === 'compress' && 'level' in opts) opts.level = settings().defaultCompression;
+  /** Work the user would lose by leaving: files picked, or a result not yet saved. */
+  let unsaved = false;
+  setLeaveGuard(() => unsaved);
   let prefilledFor = '';
   let busy = false;
 
@@ -45,6 +53,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
     if (ok.length < incoming.length) toast(tool.input === 'pdf' ? 'Only PDF files can be used here' : 'Only images can be used here', 'error');
     if (!ok.length) return;
     files = tool.multiple ? [...files, ...ok.map(toInputFile)] : [toInputFile(ok[0])];
+    unsaved = true;
     draw();
   };
   picker.addEventListener('change', () => { if (picker.files) addFiles(picker.files); picker.value = ''; });
@@ -76,7 +85,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
       tool.sortable && files.length > 1 ? h('span', { class: 'file-order' },
         h('button', { class: 'icon-btn', 'aria-label': `Move ${f.name} up`, disabled: i === 0, onclick: () => move(-1) }, icon(I.up, 18)),
         h('button', { class: 'icon-btn', 'aria-label': `Move ${f.name} down`, disabled: i === files.length - 1, onclick: () => move(1) }, icon(I.down, 18))) : null,
-      h('button', { class: 'icon-btn', 'aria-label': `Remove ${f.name}`, onclick: () => { files.splice(i, 1); draw(); } }, icon(I.close, 18)),
+      h('button', { class: 'icon-btn', 'aria-label': `Remove ${f.name}`, onclick: () => { files.splice(i, 1); if (!files.length) unsaved = false; draw(); } }, icon(I.close, 18)),
     );
   };
 
@@ -163,6 +172,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
         progress: (f, l) => { bar.style.width = `${Math.round(Math.min(1, Math.max(0, f)) * 100)}%`; if (l) label.textContent = l; },
       });
       overlay.remove();
+      rememberTool(tool.id);
       showResult(outputs);
     } catch (e) {
       overlay.remove();
@@ -189,16 +199,17 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
       previewHost.append(h('img', { src: url, alt: 'Result preview', onload: () => URL.revokeObjectURL(url) }));
     }
     const doSave = async (o: Output) => {
-      try { toast(await saveOutput(o), 'ok'); }
+      try { toast(await saveOutput(o), 'ok'); unsaved = false; }
       catch (e) { if (!/cancel/i.test(String((e as any)?.message))) toast(errMsg(e), 'error'); }
     };
-    const doShare = async (o: Output) => { try { await shareOutput(o); } catch (e) { if (!/cancel/i.test(String((e as any)?.message))) toast(errMsg(e), 'error'); } };
+    const doShare = async (o: Output) => { try { await shareOutput(o); unsaved = false; } catch (e) { if (!/cancel/i.test(String((e as any)?.message))) toast(errMsg(e), 'error'); } };
 
     const pdfResults = outputs.filter((o) => o.mime === 'application/pdf');
     const nextTools = TOOLS.filter((t) => t.input === 'pdf' && t.id !== tool.id);
     const next = pdfResults.length ? h('details', { class: 'card next' },
       h('summary', null, 'Continue with another tool'),
       h('div', { class: 'chip-row wrap' }, ...nextTools.map((t) => h('a', { class: 'chip', href: `#/tool/${t.id}`, onclick: () => {
+        unsaved = false;
         carry = (t.multiple ? pdfResults : [pdfResults[0]]).map((o) => toInputFile(new File([o.bytes as BlobPart], o.name, { type: o.mime })));
       } }, t.name)))) : null;
 
@@ -214,15 +225,20 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
         h('div', { class: 'result-actions' + (canShare() ? '' : ' single') },
           h('button', { class: 'btn primary', onclick: () => doSave(first) }, icon(I.download, 20), canShare() ? 'Save' : 'Save as…'),
           canShare() ? h('button', { class: 'btn secondary', onclick: () => doShare(first) }, icon(I.share, 20), 'Share') : null),
-        h('button', { class: 'btn ghost', onclick: () => { files = []; draw(); } }, 'Start over'),
+        h('button', { class: 'btn ghost', onclick: async () => {
+          if (unsaved && settings().confirmLeave && !(await confirmDialog('Start over without saving the result?', 'Start over', 'Cancel'))) return;
+          files = []; unsaved = false; draw();
+        } }, 'Start over'),
       ),
       next,
     ));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Work handed over from another tool counts as unsaved too.
+  if (files.length) unsaved = true;
   draw();
-  return () => { panel?.destroy?.(); };
+  return () => { panel?.destroy?.(); setLeaveGuard(null); };
 }
 
 const kids = (...n: (Node | null | false | undefined)[]) => n.filter(Boolean) as Node[];

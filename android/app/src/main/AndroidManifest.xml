@@ -39,6 +39,8 @@
          local https://localhost origin. The app makes no external requests:
          the Content-Security-Policy in index.html blocks every remote host. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Short haptic feedback (can be turned off in Settings). Normal permission, no prompt. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Only for saving to Documents on Android 9 and older. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 

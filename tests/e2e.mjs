@@ -4,12 +4,13 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { PDFDocument, StandardFonts, degrees, rgb } from '@cantoo/pdf-lib';
 import { preview } from 'vite';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const dir = join(tmpdir(), 'i-despise-pdf-e2e');
-mkdirSync(dir, { recursive: true });
+// A fresh, private (0700), randomly named directory for each run, so no other
+// local user can pre-create it or plant symlinks in it.
+const dir = mkdtempSync(join(tmpdir(), 'i-despise-pdf-e2e-'));
 
 async function makePdf(name, pages = 5, { rotateSecond = false, form = false } = {}) {
   const doc = await PDFDocument.create();
@@ -42,6 +43,8 @@ await ctx.route('**/*', (route) => {
   blocked.push(u.href);
   return route.abort();
 });
+// Tests navigate between tools freely; the leave-confirmation is tested on its own below.
+await ctx.addInitScript(() => { if (!localStorage.getItem('idp.settings.v1')) localStorage.setItem('idp.settings.v1', '{"confirmLeave":false}'); });
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -232,6 +235,149 @@ await check('ocr text', async () => {
   const t = r.bytes.toString(); assert(/hello page 2/i.test(t), t.slice(0, 200)); return t.split('\n')[1];
 });
 
+// ---------- Edit PDF ----------
+const stagePt = async (x, y) => {
+  const bb = await page.locator('.ed-svg').boundingBox();
+  const vb = await page.evaluate(() => { const v = document.querySelector('.ed-svg').viewBox.baseVal; return { w: v.width, h: v.height }; });
+  return { x: bb.x + (x / vb.w) * bb.width, y: bb.y + (y / vb.h) * bb.height };
+};
+const edTool = (name) => page.locator('.ed-tool', { hasText: name }).click();
+const centerStage = () => page.evaluate(() => document.querySelector('.ed-stage').scrollIntoView({ block: 'center' }));
+const dragPts = async (x1, y1, x2, y2, steps = 8) => {
+  await centerStage();
+  const p = await stagePt(x1, y1), q = await stagePt(x2, y2);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(q.x, q.y, { steps }); await page.mouse.up();
+};
+const editorReady = async () => {
+  await page.locator('.ed-canvas').waitFor();
+  await centerStage();
+};
+const textOf = async (path) => (await runTool('pdf-to-text', [path])).bytes.toString();
+
+await check('edit pdf', async () => {
+  const r = await runTool('edit-pdf', [b], async () => {
+    await editorReady();
+    // Rewrite the existing line "Hello page 1 QUICK BROWN FOX" (baseline at y = 842 - 600).
+    await edTool('Edit text');
+    await centerStage(); let p = await stagePt(120, 232); await page.mouse.click(p.x, p.y);
+    const ta = page.locator('.ed-textarea');
+    await ta.waitFor({ state: 'visible' });
+    const found = await ta.inputValue();
+    assert(found.includes('Hello page 1'), `picked up "${found}"`);
+    await ta.fill('Changed by the editor');
+    await edTool('Add text');
+    await centerStage(); p = await stagePt(60, 420); await page.mouse.click(p.x, p.y);
+    await ta.waitFor({ state: 'visible' });
+    await ta.fill('Brand new note');
+    await edTool('Box'); await dragPts(50, 450, 250, 520);
+    await edTool('Highlight'); await dragPts(55, 205, 400, 245);
+    await edTool('Arrow'); await dragPts(300, 600, 450, 700);
+    await edTool('Circle'); await dragPts(300, 450, 420, 530);
+    await edTool('Draw'); await dragPts(80, 650, 250, 760, 20);
+    await page.setInputFiles('#ed-img', png);
+    await page.locator('.ed-svg image').waitFor({ state: 'attached' });
+    // Undo / redo round-trip keeps the image.
+    await page.getByRole('button', { name: 'Undo' }).click();
+    assert(await page.locator('.ed-svg image').count() === 0, 'undo did not remove image');
+    await page.getByRole('button', { name: 'Redo' }).click();
+    assert(await page.locator('.ed-svg image').count() === 1, 'redo did not restore image');
+    // Add text on page 2 too.
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await page.waitForFunction(() => document.querySelector('.ed-pagelabel').textContent.startsWith('2 /'));
+    await editorReady();
+    await edTool('Add text'); await centerStage(); p = await stagePt(60, 120); await page.mouse.click(p.x, p.y);
+    await ta.waitFor({ state: 'visible' });
+    await ta.fill('Second page words');
+  });
+  const d = await pdf(r); assert(d.getPageCount() === 3, 'pages');
+  assert(/10 edits on 2 pages/.test(r.note), r.note);
+  const t = await textOf(r.path);
+  for (const w of ['Changed by the editor', 'Brand new note', 'Second page words']) assert(t.includes(w), `missing "${w}"`);
+  writeFileSync(join(dir, 'edited.pdf'), r.bytes);
+  return r.note;
+});
+await check('edit pdf rotated page', async () => {
+  const r = await runTool('edit-pdf', [a], async () => {
+    await editorReady();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await page.waitForFunction(() => document.querySelector('.ed-pagelabel').textContent.startsWith('2 /'));
+    await editorReady();
+    await edTool('Add text');
+    const p = await stagePt(40, 60); await page.mouse.click(p.x, p.y);
+    await page.locator('.ed-textarea').fill('Rotated note');
+    await edTool('Box'); await dragPts(30, 30, 300, 100);
+  });
+  const t = await textOf(r.path); assert(t.includes('Rotated note'), 'text missing');
+  writeFileSync(join(dir, 'edited-rotated.pdf'), r.bytes);
+  return 'ok';
+});
+await check('edit pdf burn-in', async () => {
+  const r = await runTool('edit-pdf', [b], async () => {
+    await editorReady();
+    await edTool('Whiteout'); await dragPts(40, 190, 590, 260);
+    await page.locator('#fld-burnIn').check();
+  });
+  const t = await textOf(r.path);
+  assert(!t.includes('Hello page 1') && t.includes('Hello page 2'), 'covered text still extractable');
+  return 'covered text removed';
+});
+await check('edit pdf needs an edit', async () => {
+  const r = await runTool('edit-pdf', [b], editorReady, { expectError: true });
+  assert(/at least one edit/i.test(r.error), r.error); return r.error;
+});
+
+// ---------- Settings ----------
+await check('settings theme + accent', async () => {
+  await page.goto(`${base}#/settings`);
+  await page.locator('[data-value="dark"]').click();
+  await page.getByRole('radio', { name: 'Blue' }).click();
+  await page.reload();
+  const st = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, brand: document.documentElement.style.getPropertyValue('--brand'), bg: getComputedStyle(document.body).backgroundColor }));
+  assert(st.theme === 'dark' && st.brand === '#2563eb' && st.bg === 'rgb(15, 17, 21)', JSON.stringify(st));
+  await page.locator('[data-value="light"]').click();
+  const t2 = await page.evaluate(() => document.documentElement.dataset.theme);
+  assert(t2 === 'light', t2);
+  await page.locator('[data-value="large"]').click();
+  const fs = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+  assert(fs === '18px', fs);
+  return 'dark → light, blue accent, large text persisted';
+});
+await check('settings tool defaults', async () => {
+  await page.goto(`${base}#/settings`);
+  await page.selectOption('#set-defaultCompression', 'high');
+  await page.goto(`${base}#/tool/compress`);
+  await page.setInputFiles('#picker', [b]);
+  const v = await page.inputValue('#fld-level');
+  assert(v === 'high', v); return `compress defaults to ${v}`;
+});
+await check('recent tools', async () => {
+  await page.goto(base);
+  const names = await page.locator('.recent-chip').allTextContents();
+  assert(names.length > 0 && names[0] === 'PDF to text', names.join(', ')); return names.slice(0, 3).join(', ');
+});
+await check('confirm before leaving', async () => {
+  await page.goto(`${base}#/settings`);
+  await page.locator('#set-confirmLeave').check();
+  await page.goto(`${base}#/tool/rotate`);
+  await page.setInputFiles('#picker', [b]);
+  await page.locator('.bar a[href="#/"]').click();
+  const dlg = page.getByRole('alertdialog');
+  await dlg.waitFor();
+  await dlg.getByRole('button', { name: 'Stay' }).click();
+  assert((await page.evaluate(() => location.hash)) === '#/tool/rotate', 'left despite Stay');
+  await page.locator('.bar a[href="#/"]').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Leave' }).click();
+  await page.locator('.home-header').waitFor();
+  // Reset everything for any later checks.
+  await page.goto(`${base}#/settings`);
+  await page.getByRole('button', { name: 'Reset all settings' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Reset' }).click();
+  const after = await page.evaluate(() => document.documentElement.style.fontSize);
+  assert(after === '16px', after);
+  await page.evaluate(() => localStorage.setItem('idp.settings.v1', '{"confirmLeave":false}'));
+  return 'Stay keeps the work, Leave goes home';
+});
+
 // Home screen search
 await check('home search', async () => {
   await page.goto(base); await page.fill('.search-input', 'password');
@@ -247,4 +393,6 @@ console.log(`\nBlocked external requests: ${blocked.length}${blocked.length ? '\
 console.log(`Console/page errors: ${errors.length}${errors.length ? '\n  ' + [...new Set(errors)].slice(0, 15).join('\n  ') : ''}`);
 const failed = results.filter((r) => r[0] === 'FAIL').length;
 console.log(`\n${results.length - failed}/${results.length} passed`);
+// Keep the outputs and failure screenshots only when something went wrong.
+if (failed) console.log(`Test files kept in ${dir}`); else rmSync(dir, { recursive: true, force: true });
 process.exit(failed || blocked.length || cspOrNet.length ? 1 : 0);

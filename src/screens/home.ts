@@ -1,5 +1,6 @@
 import { h, icon } from '../lib/dom';
-import { TOOLS } from '../tools';
+import { recentTools, settings } from '../lib/settings';
+import { TOOLS, toolById } from '../tools';
 import { I } from '../tools/icons';
 import { CATEGORIES, type Category, type Tool } from '../tools/types';
 
@@ -39,12 +40,24 @@ export function renderHome(root: HTMLElement) {
     h('header', { class: 'home-header' },
       h('div', { class: 'brand-row' },
         h('div', { class: 'brand' }, h('img', { src: './favicon.svg', alt: '', width: 34, height: 34 }), h('span', null, 'I-despise-', h('b', null, 'pdf'))),
-        h('a', { class: 'icon-btn', href: '#/about', 'aria-label': 'About and privacy' }, icon(I.info, 22))),
+        h('div', { class: 'row tight' },
+          h('a', { class: 'icon-btn', href: '#/about', 'aria-label': 'About and privacy' }, icon(I.info, 22)),
+          h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': 'Settings' }, icon(I.settings, 22)))),
       h('h1', { class: 'hero' }, 'Every PDF tool you need.', h('br'), h('span', { class: 'accent' }, '100% offline.')),
       h('p', { class: 'hero-sub' }, icon(I.shield, 16), 'Your files never leave this device. No account, no uploads, no ads.'),
       h('label', { class: 'search' }, icon(I.search, 18), search),
     ),
-    h('main', { class: 'home-main' }, chips, grid, empty),
+    h('main', { class: 'home-main' }, recentRow(), chips, grid, empty),
   );
   draw();
+}
+
+function recentRow() {
+  if (!settings().showRecent) return null;
+  const list = recentTools().map(toolById).filter((t): t is Tool => !!t);
+  if (!list.length) return null;
+  return h('section', { class: 'recent', 'aria-label': 'Recently used' },
+    h('h2', { class: 'section-title' }, icon(I.clock, 14), 'Recent'),
+    h('div', { class: 'chip-row scroll' }, ...list.map((t) =>
+      h('a', { class: 'chip recent-chip', href: `#/tool/${t.id}`, style: `--c:${t.color}` }, icon(t.icon, 16), t.name))));
 }
