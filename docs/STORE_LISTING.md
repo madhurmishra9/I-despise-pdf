@@ -100,6 +100,9 @@ Capture the home screen, Merge (file list), Organize (page grid), Sign (placemen
 
 ## Assets in this repo
 
+The icon is a grumpy PDF page on a red-orange gradient. Its source is `assets/icon/icon.svg`; regenerate every size with `node scripts/generate-icons.mjs` (needs Playwright).
+
 - `assets/icon-only.png`: 1024×1024 App Store icon (no transparency)
 - `assets/store-icon-512.png`: 512×512 Play Store icon
-- Play feature graphic (1024×500): not included yet
+- `assets/play-feature-graphic.png`: 1024×500 Play Store feature graphic
+- `desktop/build/icon.png`: desktop icon (Windows, macOS and Linux icons are made from it at build time)
