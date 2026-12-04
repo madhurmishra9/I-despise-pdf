@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const dir = join(tmpdir(), 'ihatepdf-e2e');
+const dir = join(tmpdir(), 'i-despise-pdf-e2e');
 mkdirSync(dir, { recursive: true });
 
 async function makePdf(name, pages = 5, { rotateSecond = false, form = false } = {}) {

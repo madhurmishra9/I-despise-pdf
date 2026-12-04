@@ -38,7 +38,7 @@ export function renderHome(root: HTMLElement) {
   root.append(
     h('header', { class: 'home-header' },
       h('div', { class: 'brand-row' },
-        h('div', { class: 'brand' }, h('img', { src: './favicon.svg', alt: '', width: 34, height: 34 }), h('span', null, 'ihate', h('b', null, 'pdf'))),
+        h('div', { class: 'brand' }, h('img', { src: './favicon.svg', alt: '', width: 34, height: 34 }), h('span', null, 'I-despise-', h('b', null, 'pdf'))),
         h('a', { class: 'icon-btn', href: '#/about', 'aria-label': 'About and privacy' }, icon(I.info, 22))),
       h('h1', { class: 'hero' }, 'Every PDF tool you need.', h('br'), h('span', { class: 'accent' }, '100% offline.')),
       h('p', { class: 'hero-sub' }, icon(I.shield, 16), 'Your files never leave this device. No account, no uploads, no ads.'),

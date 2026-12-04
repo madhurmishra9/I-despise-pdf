@@ -15,10 +15,10 @@ if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProp
 def signingValue = { String key -> System.getenv(key) ?: keystoreProps.getProperty(key) }
 
 android {
-    namespace = "cv.ihatepdf.app"
+    namespace = "io.github.madhurmishra9.idespisepdf"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "cv.ihatepdf.app"
+        applicationId "io.github.madhurmishra9.idespisepdf"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
         versionName "1.0.0"

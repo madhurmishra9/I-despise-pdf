@@ -1,4 +1,4 @@
-// ihatepdf desktop: the offline web app in a locked-down Electron window.
+// I-despise-pdf desktop: the offline web app in a locked-down Electron window.
 const { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session, shell } = require('electron');
 const { readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
@@ -12,7 +12,7 @@ const MIME = {
 
 const WEB_ROOT = path.join(__dirname, 'www');
 const SCHEME = 'app';
-const ORIGIN = `${SCHEME}://ihatepdf`;
+const ORIGIN = `${SCHEME}://i-despise-pdf`;
 
 // Serve the bundled files from a private, secure scheme (module workers,
 // WASM and fetch() do not work from file://).
@@ -34,7 +34,7 @@ function createWindow() {
     height: 860,
     minWidth: 380,
     minHeight: 560,
-    title: 'ihatepdf',
+    title: 'I-despise-pdf',
     backgroundColor: '#f6f7fb',
     show: false,
     autoHideMenuBar: true,

@@ -4,7 +4,7 @@
 
 | | Google Play | App Store |
 |---|---|---|
-| App name (≤30 chars) | ihatepdfonapk | ihatepdfonios |
+| App name (≤30 chars) | I-despise-pdf | I-despise-pdf |
 | Subtitle (iOS, ≤30) | — | Offline PDF tools, no uploads |
 | Category | Productivity | Productivity (secondary: Business) |
 | Price | Free, no in-app purchases, no ads | Free, no in-app purchases, no ads |
@@ -22,7 +22,7 @@
 ```
 Every PDF tool you need — and your files never leave your phone.
 
-ihatepdf works completely offline. There are no uploads, no servers, no account, no ads and no tracking. Your documents stay private on your device.
+I-despise-pdf works completely offline. There are no uploads, no servers, no account, no ads and no tracking. Your documents stay private on your device.
 
 ORGANIZE
 • Merge PDF — combine files in any order

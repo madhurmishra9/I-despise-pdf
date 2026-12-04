@@ -1,9 +1,9 @@
 {
-  "name": "ihatepdf-mobile",
+  "name": "i-despise-pdf",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Offline PDF toolkit for Android (ihatepdfonapk) and iOS (ihatepdfonios)",
+  "description": "I-despise-pdf: offline PDF toolkit for Android, iOS, Windows, macOS and Linux",
   "license": "MIT",
   "scripts": {
     "postinstall": "node scripts/copy-assets.mjs",

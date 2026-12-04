@@ -10,7 +10,7 @@ const { _electron: electron } = require('playwright');
 const { PDFDocument, StandardFonts } = require('@cantoo/pdf-lib');
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const dir = join(tmpdir(), 'ihatepdf-desktop'); mkdirSync(dir, { recursive: true });
+const dir = join(tmpdir(), 'i-despise-pdf-desktop'); mkdirSync(dir, { recursive: true });
 const doc = await PDFDocument.create(); const font = await doc.embedFont(StandardFonts.Helvetica);
 for (let i = 1; i <= 3; i++) doc.addPage([595, 842]).drawText(`Desktop page ${i} HELLO WORLD`, { x: 60, y: 600, size: 30, font });
 const pdf = join(dir, 'd.pdf'); writeFileSync(pdf, await doc.save());
@@ -25,7 +25,7 @@ const check = async (name, fn) => { try { results.push(['✔', name, (await fn()
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
 await win.waitForSelector('.tool-card');
-await check('loads from app:// origin', async () => { const u = win.url(); assert(u.startsWith('app://ihatepdf/'), u); return u; });
+await check('loads from app:// origin', async () => { const u = win.url(); assert(u.startsWith('app://i-despise-pdf/'), u); return u; });
 await check('no Node.js in page', async () => { const t = await win.evaluate(() => typeof require + '/' + typeof process); assert(t === 'undefined/undefined', t); return t; });
 await check('desktop bridge present', async () => { const t = await win.evaluate(() => Object.keys(window.desktop || {}).join(',')); assert(t.includes('saveFile'), t); return t; });
 await check('internet blocked', async () => {

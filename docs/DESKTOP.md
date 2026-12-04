@@ -4,10 +4,10 @@ The desktop app is the same offline toolkit as the phone apps, packaged with Ele
 
 | OS | Installer | Notes |
 |---|---|---|
-| Windows 10/11 (x64, ARM64) | `ihatepdf-<ver>-windows-<arch>-setup.exe` | Lets you pick the install folder; adds Start-menu and desktop shortcuts; uninstall from Settings › Apps |
-| macOS 11+ (Intel and Apple Silicon) | `ihatepdf-<ver>-macos-universal.dmg` | Drag ihatepdf to Applications |
-| Linux (x64, ARM64) | `ihatepdf-<ver>-linux-<arch>.AppImage` | Portable: `chmod +x` and run, no install needed |
-| Debian / Ubuntu / Mint | `ihatepdf-<ver>-linux-<arch>.deb` | `sudo apt install ./ihatepdf-*.deb` |
+| Windows 10/11 (x64, ARM64) | `I-despise-pdf-<ver>-windows-<arch>-setup.exe` | Lets you pick the install folder; adds Start-menu and desktop shortcuts; uninstall from Settings › Apps |
+| macOS 11+ (Intel and Apple Silicon) | `I-despise-pdf-<ver>-macos-universal.dmg` | Drag I-despise-pdf to Applications |
+| Linux (x64, ARM64) | `I-despise-pdf-<ver>-linux-<arch>.AppImage` | Portable: `chmod +x` and run, no install needed |
+| Debian / Ubuntu / Mint | `I-despise-pdf-<ver>-linux-<arch>.deb` | `sudo apt install ./I-despise-pdf-*.deb` |
 
 ## Where to download
 
@@ -19,7 +19,7 @@ The desktop app is the same offline toolkit as the phone apps, packaged with Ele
 Until you add code-signing certificates, the operating system warns on first launch:
 
 - **Windows:** "Windows protected your PC" › *More info* › *Run anyway*.
-- **macOS:** right-click (or Control-click) ihatepdf in Applications › *Open* › *Open*. Without a Developer ID certificate, macOS may say the app "is damaged". If so, run `xattr -dr com.apple.quarantine /Applications/ihatepdf.app` once.
+- **macOS:** right-click (or Control-click) I-despise-pdf in Applications › *Open* › *Open*. Without a Developer ID certificate, macOS may say the app "is damaged". If so, run `xattr -dr com.apple.quarantine /Applications/I-despise-pdf.app` once.
 - **Linux:** no warning.
 
 ## Code signing (optional, removes the warnings)
