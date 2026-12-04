@@ -74,3 +74,22 @@ export function formatBytes(n: number): string {
 }
 
 export const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+
+/** In-app confirmation sheet (works the same in every WebView). */
+export function confirmDialog(message: string, ok = 'Leave', cancel = 'Stay'): Promise<boolean> {
+  return new Promise((resolve) => {
+    const prev = document.activeElement as HTMLElement | null;
+    const done = (v: boolean) => { overlay.remove(); document.removeEventListener('keydown', onKey); prev?.focus?.(); resolve(v); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') done(false); };
+    const okBtn = h('button', { class: 'btn primary', onclick: () => done(true) }, ok);
+    const overlay = h('div', { class: 'overlay', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': message, onclick: (e: Event) => { if (e.target === overlay) done(false); } },
+      h('div', { class: 'sheet' },
+        h('h2', null, message),
+        h('div', { class: 'result-actions' },
+          h('button', { class: 'btn secondary', onclick: () => done(false) }, cancel),
+          okBtn)));
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(overlay);
+    okBtn.focus();
+  });
+}

@@ -1,26 +1,49 @@
 import './styles.css';
+import { applySettings, settings } from './lib/settings';
+import { confirmDialog } from './lib/dom';
 import { cleanShareCache } from './lib/files';
+import { hasUnsavedWork, setLeaveGuard } from './lib/nav';
 import { renderAbout } from './screens/about';
 import { renderHome } from './screens/home';
+import { renderSettings } from './screens/settings';
 import { renderTool } from './screens/tool';
 import { toolById } from './tools';
 
+applySettings();
+
 const app = document.getElementById('app')!;
 let cleanup: (() => void) | void;
+let currentHash = location.hash;
+let skipGuard = false;
 
 function route() {
   cleanup?.();
   cleanup = undefined;
+  setLeaveGuard(null);
+  currentHash = location.hash;
   const hash = location.hash.replace(/^#\/?/, '');
   const [name, arg] = hash.split('/');
   app.replaceChildren();
   window.scrollTo(0, 0);
   if (name === 'tool' && arg && toolById(arg)) cleanup = renderTool(app, toolById(arg)!);
   else if (name === 'about') renderAbout(app);
+  else if (name === 'settings') renderSettings(app);
   else cleanup = renderHome(app);
 }
 
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', async () => {
+  if (!skipGuard && settings().confirmLeave && hasUnsavedWork()) {
+    const target = location.hash;
+    // Stay put while asking; pushState does not fire another hashchange.
+    history.pushState(null, '', currentHash || '#/');
+    if (!(await confirmDialog('Leave without saving? Your changes will be lost.'))) return;
+    skipGuard = true;
+    location.hash = target;
+    return;
+  }
+  skipGuard = false;
+  route();
+});
 route();
 cleanShareCache();
 

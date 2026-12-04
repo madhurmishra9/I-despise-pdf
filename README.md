@@ -11,16 +11,19 @@ Everything runs on the device. No uploads, no account, no ads, no analytics, and
 
 The same app also ships as **desktop installers**: Windows `.exe`, macOS `.dmg`, and Linux AppImage / `.deb`. See [docs/DESKTOP.md](docs/DESKTOP.md).
 
-## Tools (21)
+## Tools (22)
 
 | Organize | Optimize | Convert | Edit | Security |
 |---|---|---|---|---|
-| Merge PDF | Compress PDF | Images → PDF (JPG, PNG, HEIC, WebP…) | Sign PDF (draw / type / image) | Protect PDF (AES-256) |
+| Merge PDF | Compress PDF | Images → PDF (JPG, PNG, HEIC, WebP…) | **Edit PDF** (rewrite existing text, add text, draw, highlight, shapes, arrows, images, whiteout) | Protect PDF (AES-256) |
 | Split PDF | Repair PDF | PDF → JPG / PNG | Add watermark | Unlock PDF |
 | Remove pages | | PDF → text | Page numbers | |
 | Extract pages | | OCR PDF (searchable PDF or text, English) | Edit / remove metadata | |
 | Organize (drag, rotate, delete, insert blank) | | Grayscale PDF | Crop PDF | |
 | Rotate PDF | | | Flatten forms | |
+| | | | Sign PDF (draw / type / image) | |
+
+**Settings** (gear icon on the home screen): light / dark / system theme, six accent colours, text size, reduce motion, vibration feedback, recently used tools, confirm-before-leaving, and default options for Images → PDF and Compress. Settings live only in the device's local storage.
 
 Results can be saved to the device (Android: `Documents/I-despise-pdf`; iOS: Files › On My iPhone › I-despise-pdf), shared through the system share sheet, or passed straight into another tool.
 

@@ -26,6 +26,10 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 
 await win.waitForSelector('.tool-card');
 await check('loads from app:// origin', async () => { const u = win.url(); assert(u.startsWith('app://i-despise-pdf/'), u); return u; });
+// The smoke test hops between tools with files loaded; skip the leave confirmation.
+await win.evaluate(() => localStorage.setItem('idp.settings.v1', '{"confirmLeave":false}'));
+await win.reload();
+await win.locator('.home-header').waitFor();
 await check('no Node.js in page', async () => { const t = await win.evaluate(() => typeof require + '/' + typeof process); assert(t === 'undefined/undefined', t); return t; });
 await check('desktop bridge present', async () => { const t = await win.evaluate(() => Object.keys(window.desktop || {}).join(',')); assert(t.includes('saveFile'), t); return t; });
 await check('internet blocked', async () => {
