@@ -1,16 +1,32 @@
-import { compress, repair } from './optimize';
+import { compress, pdfSize, repair } from './optimize';
 import { grayscale, imagesToPdf, pdfToImages, pdfToText } from './convert';
+import { csvToPdf, epubToPdf, mdToPdf, thumbmark, txtToPdf } from './create';
 import { crop, flatten, metadata, pageNumbers, watermark } from './edit';
+import { extractImages, pdfToEpub, pdfToExcel, pdfToHtml, pdfToTiff } from './export';
+import { fillForm } from './form';
 import { ocr } from './ocr';
 import { extract, merge, organize, remove, rotate, split } from './organize';
+import { alternate, flip, nUp, splitBookmarks, splitHalf, splitSize, splitText, toZip } from './pages';
+import { autoRedact, fingerprint, privacyScan, redact, redactionCheck } from './privacy';
 import { protect, unlock } from './security';
 import { sign } from './sign';
+import { bates, headerFooter, invert } from './stamp';
 import type { Tool } from './types';
 
 export const TOOLS: Tool[] = [
   merge, split, compress, organize, imagesToPdf, pdfToImages, sign, ocr,
   rotate, remove, extract, watermark, pageNumbers, protect, unlock,
   pdfToText, grayscale, crop, metadata, flatten, repair,
+  // Organize
+  alternate, splitText, splitBookmarks, splitHalf, splitSize, flip, nUp, toZip,
+  // Optimize
+  pdfSize,
+  // Edit
+  fillForm, headerFooter, bates, invert, thumbmark,
+  // Security & privacy
+  redact, autoRedact, privacyScan, redactionCheck, fingerprint,
+  // Convert
+  pdfToExcel, pdfToHtml, pdfToEpub, pdfToTiff, extractImages, txtToPdf, mdToPdf, csvToPdf, epubToPdf,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

@@ -8,7 +8,7 @@ import type { Tool } from './types';
 
 const PAGE_MODES: [string, string][] = [['all', 'All pages'], ['odd', 'Odd'], ['even', 'Even'], ['custom', 'Custom']];
 
-async function subset(src: PDFDocument, pages: number[]): Promise<Uint8Array> {
+export async function subset(src: PDFDocument, pages: number[]): Promise<Uint8Array> {
   const out = await PDFDocument.create();
   const copied = await out.copyPages(src, pages);
   copied.forEach((p) => out.addPage(p));

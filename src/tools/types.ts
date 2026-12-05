@@ -21,6 +21,9 @@ export type Field =
   | (FieldBase & { type: 'checkbox'; default: boolean })
   | (FieldBase & { type: 'color'; default: string });
 
+/** Kinds of file a tool takes. See INPUTS in screens/tool.ts. */
+export type InputKind = 'pdf' | 'image' | 'text' | 'markdown' | 'csv' | 'epub' | 'any';
+
 export interface RunContext {
   files: InputFile[];
   opts: Opts;
@@ -43,7 +46,7 @@ export interface Tool {
   category: Category;
   icon: string;
   color: string;
-  input: 'pdf' | 'image';
+  input: InputKind;
   multiple?: boolean;
   minFiles?: number;
   /** Let the user reorder the selected files. */

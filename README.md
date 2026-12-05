@@ -11,20 +11,23 @@ Everything runs on the device. No uploads, no account, no ads, no analytics, and
 
 The same app also ships as **desktop installers**: Windows `.exe`, macOS `.dmg`, and Linux AppImage / `.deb`. See [docs/DESKTOP.md](docs/DESKTOP.md).
 
-## Tools (21)
+## Tools (49)
 
-| Organize | Optimize | Convert | Edit | Security |
-|---|---|---|---|---|
-| Merge PDF | Compress PDF | Images → PDF (JPG, PNG, HEIC, WebP…) | Sign PDF (draw / type / image) | Protect PDF (AES-256) |
-| Split PDF | Repair PDF | PDF → JPG / PNG | Add watermark | Unlock PDF |
-| Remove pages | | PDF → text | Page numbers | |
-| Extract pages | | OCR PDF (searchable PDF or text, English) | Edit / remove metadata | |
-| Organize (drag, rotate, delete, insert blank) | | Grayscale PDF | Crop PDF | |
-| Rotate PDF | | | Flatten forms | |
+| Category | Tools |
+|---|---|
+| Organize | Merge · Split · Split by text · Split by bookmarks · Split in half · Split by size · Remove pages · Extract pages · Organize (drag, rotate, delete, insert blank) · Rotate · Flip · Pages per sheet (2/4/6/9/16-up) · Alternate & mix · PDFs to ZIP |
+| Optimize | Compress · Repair · Why is my PDF so big? |
+| Convert | Images → PDF (JPG, PNG, HEIC, WebP…) · PDF → JPG / PNG · PDF → TIFF · PDF → text · PDF → Excel / CSV (tables) · PDF → HTML · PDF → EPUB · Extract images · OCR (searchable PDF or text, English) · Grayscale · Text → PDF · Markdown → PDF · CSV → PDF · EPUB → PDF |
+| Edit | Sign (draw / type / image) · Fill PDF form · Watermark · Page numbers · Headers & footers · Bates numbering · Edit / remove metadata · Crop · Flatten forms · Invert colours (dark mode, sepia, high contrast) · Thumbmark maker |
+| Security & privacy | Protect (AES-256) · Unlock · Redact · Auto-redact PII (Aadhaar, PAN, cards, email, phone) · Privacy risk scanner · Redaction checker · File fingerprint (SHA-256, SHA-1, MD5) |
 
 Results can be saved to the device (Android: `Documents/I-despise-pdf`; iOS: Files › On My iPhone › I-despise-pdf), shared through the system share sheet, or passed straight into another tool.
 
-**Not included:** converting Word, Excel or PowerPoint files to and from PDF. Doing that offline needs a full office engine, which is not practical inside a phone app.
+**Not included:** converting Word, Excel or PowerPoint files to PDF, and PDF to Word or PowerPoint. Doing that faithfully offline needs a full office engine, which is not practical inside a phone app. (PDF → Excel extracts the tables from text-based PDFs; it does not need one.)
+
+Text → PDF, Markdown → PDF, CSV → PDF and EPUB → PDF write real, selectable PDF text when the content is Latin script. Other scripts (Hindi, Tamil, Arabic, Chinese…) are drawn with the device's own fonts and embedded as page images, because the app ships no font files.
+
+Redact and Auto-redact turn only the pages that contain a match into images, with the boxes burned in, so the removed text is gone from the file rather than hidden under a shape.
 
 ## How it works
 
@@ -32,6 +35,7 @@ Results can be saved to the device (Android: `Documents/I-despise-pdf`; iOS: Fil
 - PDF editing: [`@cantoo/pdf-lib`](https://www.npmjs.com/package/@cantoo/pdf-lib), a maintained pdf-lib fork with AES encryption.
 - Rendering and text extraction: [PDF.js](https://mozilla.github.io/pdf.js/) (legacy build, for older WebViews).
 - OCR: [Tesseract.js](https://tesseract.projectnaptha.com/) with the English model bundled.
+- ZIP, EPUB, XLSX and TIFF files are written with [fflate](https://github.com/101arrowz/fflate) and small built-in encoders; hashes use Web Crypto with a plain-JS fallback.
 - Native shell: [Capacitor 9](https://capacitorjs.com/), with the Filesystem and Share plugins.
 
 All engines, fonts, cmaps and the OCR model are copied into the app by `scripts/copy-assets.mjs`. A strict Content-Security-Policy (`default-src 'self'`) stops the app from reaching any remote host.

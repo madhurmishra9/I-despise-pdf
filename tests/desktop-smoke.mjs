@@ -3,14 +3,16 @@
 import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 const require = createRequire(import.meta.url);
 const { _electron: electron } = require('playwright');
 const { PDFDocument, StandardFonts } = require('@cantoo/pdf-lib');
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const dir = join(tmpdir(), 'i-despise-pdf-desktop'); mkdirSync(dir, { recursive: true });
+// Private (0700), randomly named directory: see tests/e2e.mjs.
+const dir = mkdtempSync(join(tmpdir(), 'i-despise-pdf-desktop-'));
+process.on('exit', () => { if (!process.env.KEEP_TEST_FILES) rmSync(dir, { recursive: true, force: true }); });
 const doc = await PDFDocument.create(); const font = await doc.embedFont(StandardFonts.Helvetica);
 for (let i = 1; i <= 3; i++) doc.addPage([595, 842]).drawText(`Desktop page ${i} HELLO WORLD`, { x: 60, y: 600, size: 30, font });
 const pdf = join(dir, 'd.pdf'); writeFileSync(pdf, await doc.save());
