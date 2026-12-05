@@ -7,12 +7,14 @@ import { strFromU8, strToU8, unzipSync, zipSync, inflateSync } from 'fflate';
 import { createHash } from 'node:crypto';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { preview } from 'vite';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const dir = join(tmpdir(), 'i-despise-pdf-e2e');
-mkdirSync(dir, { recursive: true });
+// A fresh, private (0700) directory with a random name, so fixtures can't be
+// pre-created or swapped by another user on a shared machine.
+const dir = mkdtempSync(join(tmpdir(), 'i-despise-pdf-e2e-'));
+process.on('exit', () => { if (!process.env.KEEP_TEST_FILES) rmSync(dir, { recursive: true, force: true }); });
 
 async function makePdf(name, pages = 5, { rotateSecond = false, form = false } = {}) {
   const doc = await PDFDocument.create();
