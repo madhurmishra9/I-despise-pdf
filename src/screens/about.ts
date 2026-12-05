@@ -7,7 +7,7 @@ declare const __APP_VERSION__: string;
 export function renderAbout(root: HTMLElement) {
   root.append(
     h('header', { class: 'bar' },
-      h('a', { class: 'icon-btn', href: '#/', 'aria-label': 'Back' }, icon(I.back, 22)),
+      h('a', { class: 'icon-btn', href: '#/', 'aria-label': 'Back' }, icon(I.back, 20)),
       h('h1', { class: 'bar-title' }, 'About & privacy')),
     h('main', { class: 'page prose' },
       h('div', { class: 'about-hero' }, h('img', { src: './favicon.svg', alt: '', width: 64, height: 64 }),

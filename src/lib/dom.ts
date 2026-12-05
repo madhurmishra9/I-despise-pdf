@@ -42,7 +42,7 @@ export function icon(paths: string, size = 24): SVGSVGElement {
   svg.setAttribute('height', String(size));
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-width', '1.75');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
@@ -72,5 +72,11 @@ export function formatBytes(n: number): string {
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
   return `${(n / 1024 / 1024).toFixed(2)} MB`;
 }
+
+/** The "on this device" mark: a status dot with a short mono label. */
+export const localMark = (text: string) => h('span', { class: 'local-mark' }, text);
+
+/** Short captions and labels read without a trailing period. */
+export const caption = (s: string) => s.replace(/\.$/, '');
 
 export const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
