@@ -1,4 +1,4 @@
-import { h, icon } from '../lib/dom';
+import { caption, h, icon, localMark } from '../lib/dom';
 import { TOOLS } from '../tools';
 import { I } from '../tools/icons';
 import { CATEGORIES, type Category, type Tool } from '../tools/types';
@@ -7,9 +7,9 @@ let lastQuery = '';
 let lastCat: Category | 'all' = 'all';
 
 export function toolCard(t: Tool, onClick?: () => void) {
-  return h('a', { class: 'tool-card', href: `#/tool/${t.id}`, style: `--c:${t.color}`, onclick: onClick },
-    h('span', { class: 'tool-icon' }, icon(t.icon, 24)),
-    h('span', { class: 'tool-text' }, h('span', { class: 'tool-name' }, t.name), h('span', { class: 'tool-desc' }, t.desc)),
+  return h('a', { class: 'tool-card', href: `#/tool/${t.id}`, onclick: onClick },
+    h('span', { class: 'tool-icon' }, icon(t.icon, 20)),
+    h('span', { class: 'tool-text' }, h('span', { class: 'tool-name' }, t.name), h('span', { class: 'tool-desc' }, caption(t.desc))),
   );
 }
 
@@ -36,15 +36,17 @@ export function renderHome(root: HTMLElement) {
       } }, c.label)));
 
   root.append(
-    h('header', { class: 'home-header' },
+    h('header', { class: 'home-header' }, h('div', { class: 'wrap' },
       h('div', { class: 'brand-row' },
-        h('div', { class: 'brand' }, h('img', { src: './favicon.svg', alt: '', width: 34, height: 34 }), h('span', null, 'I-despise-', h('b', null, 'pdf'))),
-        h('a', { class: 'icon-btn', href: '#/about', 'aria-label': 'About and privacy' }, icon(I.info, 22))),
-      h('h1', { class: 'hero' }, 'Every PDF tool you need.', h('br'), h('span', { class: 'accent' }, '100% offline.')),
-      h('p', { class: 'hero-sub' }, icon(I.shield, 16), 'Your files never leave this device. No account, no uploads, no ads.'),
+        h('div', { class: 'brand' }, h('img', { src: './favicon.svg', alt: '', width: 28, height: 28 }), h('span', null, 'I-despise-', h('b', null, 'pdf'))),
+        h('div', { class: 'brand-tools' },
+          localMark('Offline'),
+          h('a', { class: 'icon-btn', href: '#/about', 'aria-label': 'About and privacy' }, icon(I.info, 20)))),
+      h('h1', { class: 'hero' }, 'Fix your PDFs without uploading them'),
+      h('p', { class: 'hero-sub' }, `Merge, split, compress, sign and ${TOOLS.length - 4} more tools that run on this device. No account, no ads, no internet needed.`),
       h('label', { class: 'search' }, icon(I.search, 18), search),
-    ),
-    h('main', { class: 'home-main' }, chips, grid, empty),
+    )),
+    h('main', { class: 'home-main' }, h('div', { class: 'wrap' }, chips, grid, empty)),
   );
   draw();
 }

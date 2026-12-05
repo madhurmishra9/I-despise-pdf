@@ -1,4 +1,4 @@
-import { formatBytes, h, icon, nextFrame, toast } from '../lib/dom';
+import { caption, formatBytes, h, icon, localMark, nextFrame, toast } from '../lib/dom';
 import { canShare, saveOutput, shareOutput, toInputFile, type InputFile, type Output } from '../lib/files';
 import { openPdf, renderThumb } from '../lib/pdfjs';
 import { UserError } from '../tools/common';
@@ -40,8 +40,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
 
   root.append(
     h('header', { class: 'bar' },
-      h('a', { class: 'icon-btn', href: '#/', 'aria-label': 'Back to all tools' }, icon(I.back, 22)),
-      h('span', { class: 'bar-icon', style: `--c:${tool.color}` }, icon(tool.icon, 18)),
+      h('a', { class: 'icon-btn', href: '#/', 'aria-label': 'Back to all tools' }, icon(I.back, 20)),
       h('h1', { class: 'bar-title' }, tool.name)),
     h('main', { class: 'page' }, body),
     footer, picker,
@@ -63,11 +62,11 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
     footer.hidden = true;
     const zone = h('div', { class: 'dropzone', tabIndex: 0, role: 'button', onclick: choose,
       onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } } },
-      h('span', { class: 'drop-icon', style: `--c:${tool.color}` }, icon(tool.icon, 40)),
-      h('p', { class: 'drop-desc' }, tool.desc),
-      h('span', { class: 'btn primary', style: `--accent:${tool.color}` }, icon(I.upload, 20),
+      h('span', { class: 'drop-icon' }, icon(tool.icon, 28)),
+      h('p', { class: 'drop-desc' }, caption(tool.desc)),
+      h('span', { class: 'btn primary' }, icon(I.upload, 18),
         `Select ${tool.multiple ? spec.many : spec.one}`),
-      h('span', { class: 'muted small' }, 'Processed on your device — nothing is uploaded'));
+      localMark('Runs on this device · nothing is uploaded'));
     zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('over'); });
     zone.addEventListener('dragleave', () => zone.classList.remove('over'));
     zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('over'); if (e.dataTransfer?.files) addFiles(e.dataTransfer.files); });
@@ -80,7 +79,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
     const move = (d: number) => { const j = i + d; if (j < 0 || j >= files.length) return; [files[i], files[j]] = [files[j], files[i]]; draw(); };
     return h('li', { class: 'file-row' },
       thumb,
-      h('span', { class: 'file-meta' }, h('span', { class: 'file-name' }, f.name), h('span', { class: 'muted small' }, formatBytes(f.size))),
+      h('span', { class: 'file-meta' }, h('span', { class: 'file-name' }, f.name), h('span', { class: 'mono' }, formatBytes(f.size))),
       tool.sortable && files.length > 1 ? h('span', { class: 'file-order' },
         h('button', { class: 'icon-btn', 'aria-label': `Move ${f.name} up`, disabled: i === 0, onclick: () => move(-1) }, icon(I.up, 18)),
         h('button', { class: 'icon-btn', 'aria-label': `Move ${f.name} down`, disabled: i === files.length - 1, onclick: () => move(1) }, icon(I.down, 18))) : null,
@@ -111,7 +110,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
     const add = tool.multiple ? h('button', { class: 'btn secondary', onclick: choose }, icon(I.plus, 18), spec.add) : h('button', { class: 'btn ghost', onclick: choose }, 'Choose another file');
     const panelHost = h('div', { class: 'panel-host' });
     body.replaceChildren(...kids(
-      h('section', { class: 'card' }, h('div', { class: 'row between' }, h('h2', { class: 'section-title' }, tool.multiple ? `${files.length} file${files.length === 1 ? '' : 's'}` : 'File'), tool.sortable && files.length > 1 ? h('span', { class: 'muted small' }, 'Order = page order') : null), list, add),
+      h('section', { class: 'card' }, h('div', { class: 'row between' }, h('h2', { class: 'section-title' }, tool.multiple ? `${files.length} file${files.length === 1 ? '' : 's'}` : 'File'), tool.sortable && files.length > 1 ? h('span', { class: 'muted small' }, 'Top file comes first') : null), list, add),
       panelHost,
       tool.fields?.length ? h('section', { class: 'card' }, h('h2', { class: 'section-title' }, 'Options'), fieldsEl) : null,
       tool.note ? h('p', { class: 'note' }, icon(I.info, 16), tool.note) : null,
@@ -158,7 +157,8 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
     const overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Processing' },
       h('div', { class: 'sheet' },
         h('div', { class: 'spinner lg' }),
-        h('h2', null, 'Processing on your device'),
+        h('h2', null, 'Working on it'),
+        localMark('On this device'),
         label,
         h('div', { class: 'progress' }, bar),
         h('button', { class: 'btn ghost', onclick: () => { ac.abort(); label.textContent = 'Cancelling…'; } }, 'Cancel')));
@@ -188,8 +188,8 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
     const previewHost = h('div', { class: 'result-preview' });
     if (first.mime === 'application/pdf') {
       openPdf(first.bytes).then(async (d) => {
-        const c = await renderThumb(d, 1, 160);
-        previewHost.replaceChildren(c, h('span', { class: 'muted small' }, `${d.numPages} page${d.numPages === 1 ? '' : 's'}`));
+        const c = await renderThumb(d, 1, 200);
+        previewHost.replaceChildren(c, h('span', { class: 'mono' }, `${d.numPages} page${d.numPages === 1 ? '' : 's'}`));
         d.loadingTask.destroy();
       }).catch(() => {});
     } else if (first.mime.startsWith('image/')) {
@@ -205,24 +205,24 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
     const pdfResults = outputs.filter((o) => o.mime === 'application/pdf');
     const nextTools = TOOLS.filter((t) => t.input === 'pdf' && t.id !== tool.id);
     const next = pdfResults.length ? h('details', { class: 'card next' },
-      h('summary', null, 'Continue with another tool'),
+      h('summary', null, 'Continue with another tool', icon(I.back, 18)),
       h('div', { class: 'chip-row wrap' }, ...nextTools.map((t) => h('a', { class: 'chip', href: `#/tool/${t.id}`, onclick: () => {
         carry = (t.multiple ? pdfResults : [pdfResults[0]]).map((o) => toInputFile(new File([o.bytes as BlobPart], o.name, { type: o.mime })));
       } }, t.name)))) : null;
 
     body.replaceChildren(...kids(
       h('section', { class: 'card result' },
-        h('div', { class: 'result-badge' }, icon(I.check, 28)),
-        h('h2', null, 'Done!'),
-        first.note ? h('p', { class: 'muted' }, first.note) : null,
-        first.details?.length ? h('dl', { class: 'details' }, ...first.details.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])) : null,
         previewHost,
+        h('div', { class: 'result-head' },
+          h('h2', null, icon(I.check, 22), 'Done'),
+          first.note ? h('p', { class: 'muted' }, first.note) : null),
+        first.details?.length ? h('dl', { class: 'details' }, ...first.details.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])) : null,
         h('ul', { class: 'file-list' }, ...outputs.map((o) => h('li', { class: 'file-row' },
-          h('span', { class: 'file-meta' }, h('span', { class: 'file-name' }, o.name), h('span', { class: 'muted small' }, formatBytes(o.bytes.length))),
+          h('span', { class: 'file-meta' }, h('span', { class: 'file-name' }, o.name), h('span', { class: 'mono' }, formatBytes(o.bytes.length))),
         ))),
         h('div', { class: 'result-actions' + (canShare() ? '' : ' single') },
-          h('button', { class: 'btn primary', onclick: () => doSave(first) }, icon(I.download, 20), canShare() ? 'Save' : 'Save as…'),
-          canShare() ? h('button', { class: 'btn secondary', onclick: () => doShare(first) }, icon(I.share, 20), 'Share') : null),
+          h('button', { class: 'btn primary', onclick: () => doSave(first) }, icon(I.download, 18), canShare() ? 'Save' : 'Save as…'),
+          canShare() ? h('button', { class: 'btn secondary', onclick: () => doShare(first) }, icon(I.share, 18), 'Share') : null),
         h('button', { class: 'btn ghost', onclick: () => { files = []; draw(); } }, 'Start over'),
       ),
       next,
