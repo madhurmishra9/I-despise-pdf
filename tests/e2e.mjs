@@ -2,7 +2,10 @@
 // with all non-local network blocked, and validates each output file.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { PDFDocument, StandardFonts, degrees, rgb } from '@cantoo/pdf-lib';
+import { PDFDocument, PDFHexString, PDFName, StandardFonts, degrees, rgb } from '@cantoo/pdf-lib';
+import { strFromU8, strToU8, unzipSync, zipSync, inflateSync } from 'fflate';
+import { createHash } from 'node:crypto';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { preview } from 'vite';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,6 +33,70 @@ async function makePdf(name, pages = 5, { rotateSecond = false, form = false } =
 
 const a = await makePdf('a.pdf', 5, { rotateSecond: true, form: true });
 const b = await makePdf('b.pdf', 3);
+
+// --- Fixtures for the newer tools ---
+async function textPdf(name, pagesLines, extra) {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const lines of pagesLines) {
+    const p = doc.addPage([595, 842]);
+    lines.forEach((l, i) => {
+      if (Array.isArray(l)) l.forEach((cell, k) => p.drawText(cell, { x: 60 + k * 150, y: 760 - i * 22, size: 12, font }));
+      else p.drawText(l, { x: 60, y: 760 - i * 22, size: 12, font });
+    });
+  }
+  if (extra) await extra(doc, font);
+  const path = join(dir, name);
+  writeFileSync(path, await doc.save());
+  return path;
+}
+const pii = await textPdf('pii.pdf', [
+  ['Customer: Jane Doe', 'Aadhaar 2345 6789 0124', 'PAN ABCPE1234F', 'Email jane.doe@example.com', 'Call +91 98765 43210'],
+  ['Clean page with nothing personal'],
+], (doc) => doc.setAuthor('Jane Doe'));
+const tablePdf = await textPdf('table.pdf', [[
+  'Statement for March',
+  ['Date', 'Description', 'Amount'],
+  ['01-03-2026', 'Coffee', '120.50'],
+  ['02-03-2026', 'Books', '1,499.00'],
+  ['03-03-2026', 'Rent', '25,000.00'],
+]]);
+const fakeRedacted = await textPdf('fake-redacted.pdf', [['Public line stays visible', 'SECRET NAME 12345']], (doc) => {
+  doc.getPage(0).drawRectangle({ x: 55, y: 730, width: 260, height: 22, color: rgb(0, 0, 0) });
+});
+const outlined = await textPdf('outlined.pdf', [['Intro'], ['Intro 2'], ['Chapter two'], ['Chapter two b'], ['Chapter two c']], (doc) => {
+  const ctx = doc.context, pages = doc.getPages();
+  const root = ctx.nextRef();
+  const items = [['Introduction', 0], ['Chapter 2', 2]].map(([t, p]) => ({ t, p, ref: ctx.nextRef() }));
+  items.forEach((it, i) => ctx.assign(it.ref, ctx.obj({
+    Title: PDFHexString.fromText(it.t), Parent: root, Dest: [pages[it.p].ref, 'XYZ', null, null, null],
+    ...(i ? { Prev: items[i - 1].ref } : {}), ...(items[i + 1] ? { Next: items[i + 1].ref } : {}),
+  })));
+  ctx.assign(root, ctx.obj({ Type: 'Outlines', First: items[0].ref, Last: items[items.length - 1].ref, Count: items.length }));
+  doc.catalog.set(PDFName.of('Outlines'), root);
+});
+const txt = join(dir, 'notes.txt'); writeFileSync(txt, 'Shopping list\n\n  - milk\n  - bread\n' + 'A long line that goes on and on. '.repeat(40));
+const hindi = join(dir, 'hindi.txt'); writeFileSync(hindi, 'नमस्ते दुनिया\nयह एक परीक्षण है।');
+const md = join(dir, 'readme.md'); writeFileSync(md, '# Project Title\n\nSome **bold** and *italic* text with `code`.\n\n- one\n- two\n  - nested\n\n| Name | Qty |\n|---|---|\n| Apples | 3 |\n\n```\nconst x = 1;\n```\n\n> A quote\n');
+const csv = join(dir, 'data.csv'); writeFileSync(csv, 'Name,City,Amount\n' + Array.from({ length: 120 }, (_, i) => `Person ${i + 1},"Pune, MH",${(i * 13.5).toFixed(2)}`).join('\n'));
+const epub = join(dir, 'book.epub');
+writeFileSync(epub, zipSync({
+  mimetype: [strToU8('application/epub+zip'), { level: 0 }],
+  'META-INF/container.xml': strToU8('<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'),
+  'OPS/book.opf': strToU8('<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Test Book</dc:title><dc:creator>A. Writer</dc:creator></metadata><manifest><item id="c1" href="text/ch1.xhtml" media-type="application/xhtml+xml"/><item id="c2" href="text/ch2.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/><itemref idref="c2"/></spine></package>'),
+  'OPS/text/ch1.xhtml': strToU8('<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Chapter One</h1><p>It was a <b>bright</b> cold day.</p><ul><li>First item</li></ul></body></html>'),
+  'OPS/text/ch2.xhtml': strToU8('<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Chapter Two</h1><p>The end.</p></body></html>'),
+}));
+
+async function textOf(bytes) {
+  const task = pdfjsLib.getDocument({ data: new Uint8Array(bytes), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: join(process.cwd(), 'node_modules', 'pdfjs-dist', 'standard_fonts') + '/' });
+  const d = await task.promise;
+  let t = '';
+  for (let i = 1; i <= d.numPages; i++) t += (await (await d.getPage(i)).getTextContent()).items.map((x) => x.str).join(' ') + '\n';
+  await task.destroy();
+  return t;
+}
+const unzip = (bytes) => unzipSync(new Uint8Array(bytes));
 
 const server = await preview({ preview: { port: 4179, strictPort: true }, logLevel: 'silent' });
 const base = 'http://localhost:4179/';
@@ -230,6 +297,171 @@ await check('ocr text', async () => {
   const scan = join(dir, 'scan.pdf');
   const r = await runTool('ocr', [scan], async () => { await seg('Text file'); await seg('Custom'); await page.fill('#fld-custom', '2'); });
   const t = r.bytes.toString(); assert(/hello page 2/i.test(t), t.slice(0, 200)); return t.split('\n')[1];
+});
+
+// ----- Newer tools -----
+await check('alternate', async () => {
+  const r = await runTool('alternate', [a, b], async () => { await page.locator('#fld-reverse').check(); });
+  const d = await pdf(r); assert(d.getPageCount() === 8, `pages ${d.getPageCount()}`); return r.note;
+});
+await check('split by text', async () => {
+  const r = await runTool('split-text', [a], async () => { await page.fill('#fld-phrase', 'hello page 3'); });
+  assert(r.name.endsWith('.zip'), r.name); const z = unzip(r.bytes); assert(Object.keys(z).length === 2, Object.keys(z).join()); return r.note;
+});
+await check('split by text no match', async () => {
+  const r = await runTool('split-text', [a], async () => { await page.fill('#fld-phrase', 'zebra'); }, { expectError: true });
+  assert(/not found/.test(r.error), r.error); return r.error;
+});
+await check('split by bookmarks', async () => {
+  const r = await runTool('split-bookmarks', [outlined]);
+  const z = unzip(r.bytes); const names = Object.keys(z);
+  assert(names.length === 2 && names.some((n) => n.includes('Chapter 2')), names.join()); return names.join(', ');
+});
+await check('split in half (pages)', async () => {
+  const r = await runTool('split-half', [b]);
+  const d = await pdf(r); assert(d.getPageCount() === 6, `pages ${d.getPageCount()}`);
+  assert(Math.round(d.getPage(0).getMediaBox().width) === 298, JSON.stringify(d.getPage(0).getMediaBox())); return r.note;
+});
+await check('split in half (file)', async () => {
+  const r = await runTool('split-half', [a], async () => { await seg('The file'); });
+  const z = unzip(r.bytes); assert(Object.keys(z).length === 2, 'files'); return Object.keys(z).join(', ');
+});
+await check('split by size', async () => {
+  const big = join(dir, 'big3.pdf');
+  const src = await runTool('jpg-to-pdf', [join(dir, 'big.png'), join(dir, 'big.png'), join(dir, 'big.png')]); writeFileSync(big, src.bytes);
+  const mb = (src.bytes.length / 1024 / 1024 * 0.55).toFixed(2);
+  const r = await runTool('split-size', [big], async () => { await page.fill('#fld-mb', mb); });
+  const z = unzip(r.bytes); const parts = Object.values(z);
+  assert(parts.length >= 2, `parts ${parts.length}`);
+  assert(parts.every((p) => p.length <= Number(mb) * 1024 * 1024), 'part over limit'); return r.note;
+});
+await check('flip', async () => {
+  const r = await runTool('flip', [a], async () => { await seg('Both'); });
+  const d = await pdf(r); assert(d.getPageCount() === 5, 'pages'); assert(/Hello page 1/.test(await textOf(r.bytes)), 'text lost'); return 'ok';
+});
+await check('pages per sheet', async () => {
+  const r = await runTool('n-up', [a], async () => { await seg('4'); });
+  const d = await pdf(r); assert(d.getPageCount() === 2, `sheets ${d.getPageCount()}`); return r.note;
+});
+await check('pdfs to zip', async () => {
+  const r = await runTool('pdf-to-zip', [a, b]); const z = unzip(r.bytes);
+  assert(Object.keys(z).length === 2 && z['a.pdf'].length === readFileSync(a).length, Object.keys(z).join()); return r.note;
+});
+await check('pdf size report', async () => {
+  const r = await runTool('pdf-size', [join(dir, 'big3.pdf')]);
+  assert(/Images take up the most space/.test(r.note), r.note); assert(r.name.endsWith('.txt'), r.name); return r.note;
+});
+await check('fill form', async () => {
+  const r = await runTool('fill-form', [a], async () => {
+    const input = page.locator('.panel-host input.input').first(); await input.waitFor(); await input.fill('Ada Lovelace');
+  });
+  const d = await pdf(r); assert(d.getForm().getFields().length === 0, 'not flattened');
+  assert(/Ada Lovelace/.test(await textOf(r.bytes)), 'answer missing'); return r.note;
+});
+await check('headers & footers', async () => {
+  const r = await runTool('header-footer', [a], async () => { await page.fill('#fld-hl', 'Report {file}'); });
+  const t = await textOf(r.bytes); assert(/Page 3 of 5/.test(t) && /Report a/.test(t), t.slice(0, 200)); return 'ok';
+});
+await check('bates numbering', async () => {
+  const r = await runTool('bates', [a, b], async () => { await page.fill('#fld-prefix', 'ACME'); });
+  assert(r.name.endsWith('.zip'), r.name); assert(r.note.includes('ACME000001') && r.note.includes('ACME000008'), r.note);
+  const z = unzip(r.bytes); const second = Object.entries(z).find(([n]) => n.startsWith('b'))[1];
+  assert(/ACME000006/.test(await textOf(second)), 'numbering did not continue'); return r.note;
+});
+await check('invert colours', async () => { const r = await runTool('invert', [b], async () => { await seg('Sepia'); }); const d = await pdf(r); assert(d.getPageCount() === 3, 'pages'); return 'ok'; });
+await check('redact', async () => {
+  const r = await runTool('redact', [pii], async () => { await page.fill('#fld-terms', 'Jane Doe'); });
+  const t = await textOf(r.bytes); assert(!/Jane/.test(t), 'name still in text layer'); assert(/Clean page/.test(t), 'untouched page lost its text');
+  const d = await pdf(r); assert(!d.getAuthor(), 'metadata kept'); return r.note;
+});
+await check('auto-redact pii', async () => {
+  const r = await runTool('auto-redact', [pii]);
+  const t = await textOf(r.bytes); assert(!/ABCPE1234F|2345 6789|example\.com/.test(t), 'PII still present'); assert(/Clean page/.test(t), 'clean page lost');
+  assert(/4 items/.test(r.note), r.note); return r.note;
+});
+await check('privacy scan', async () => {
+  const r = await runTool('privacy-scan', [pii]);
+  assert(/Risk: High/.test(r.note), r.note); const t = r.bytes.toString(); assert(/Aadhaar/.test(t) && /Author: Jane Doe/.test(t) && !/ABCPE1234F/.test(t), t.slice(0, 300)); return r.note;
+});
+await check('redaction check (leaky)', async () => {
+  const r = await runTool('redaction-check', [fakeRedacted]); assert(/Not safe/.test(r.note), r.note);
+  assert(/SECRET NAME 12345/.test(r.bytes.toString()), 'hidden text not reported'); assert(!/Public line/.test(r.bytes.toString().split('\n').slice(2).join('\n')), 'visible text reported'); return r.note;
+});
+await check('redaction check (clean)', async () => { const r = await runTool('redaction-check', [b]); assert(/Looks safe/.test(r.note), r.note); return r.note; });
+await check('fingerprint', async () => {
+  const r = await runTool('fingerprint', [a]);
+  const sha = createHash('sha256').update(readFileSync(a)).digest('hex'), md5 = createHash('md5').update(readFileSync(a)).digest('hex');
+  const t = r.bytes.toString(); assert(t.includes(sha) && t.includes(md5), t.slice(0, 200)); return sha.slice(0, 16) + '…';
+});
+await check('fingerprint compare', async () => {
+  const sha = createHash('sha1').update(readFileSync(b)).digest('hex');
+  const r = await runTool('fingerprint', [a, b], async () => { await page.fill('#fld-expect', sha.toUpperCase()); });
+  assert(/Match: .*b\.pdf/.test(r.note), r.note); return r.note;
+});
+await check('pdf to excel', async () => {
+  const r = await runTool('pdf-to-excel', [tablePdf]); const z = unzip(r.bytes);
+  const sheet = strFromU8(z['xl/worksheets/sheet1.xml']); assert(/Description/.test(sheet) && /<v>25000\.00<\/v>/.test(sheet), sheet.slice(0, 400)); return r.note;
+});
+await check('pdf to csv', async () => {
+  const r = await runTool('pdf-to-excel', [tablePdf], async () => { await seg('CSV'); await page.locator('#fld-tablesOnly').check(); });
+  const lines = r.bytes.toString().replace(/^﻿/, '').trim().split(/\r\n/); assert(lines[0] === 'Date,Description,Amount' && lines[3] === '03-03-2026,Rent,"25,000.00"', lines.join(' | ')); return `${lines.length} rows`;
+});
+await check('pdf to html', async () => {
+  const r = await runTool('pdf-to-html', [b]); const t = r.bytes.toString(); assert(/<span class="t"[^>]*>Hello page 2/.test(t) && /data:image\/jpeg;base64/.test(t), t.slice(0, 200)); return `${Math.round(r.bytes.length / 1024)} KB`;
+});
+await check('pdf to html (text)', async () => {
+  const r = await runTool('pdf-to-html', [b], async () => { await seg('Clean text'); }); const t = r.bytes.toString(); assert(/<p>Hello page 1 QUICK BROWN FOX<\/p>/.test(t), t.slice(0, 400)); return 'ok';
+});
+await check('pdf to epub', async () => {
+  const r = await runTool('pdf-to-epub', [outlined]); const z = unzip(r.bytes); const names = Object.keys(z);
+  assert(names[0] === 'mimetype' && strFromU8(z.mimetype) === 'application/epub+zip', names.join()); assert(/Chapter 2/.test(strFromU8(z['OEBPS/nav.xhtml'])), 'toc'); return r.note;
+});
+await check('pdf to tiff', async () => {
+  const r = await runTool('pdf-to-tiff', [b], async () => { await seg('150 dpi'); await seg('Grayscale'); });
+  const v = new DataView(r.bytes.buffer, r.bytes.byteOffset, r.bytes.byteLength);
+  assert(v.getUint16(0, true) === 0x4949 && v.getUint16(2, true) === 42, 'header');
+  let ifd = v.getUint32(4, true), pages = 0, first;
+  while (ifd) {
+    const n = v.getUint16(ifd, true); const tags = {};
+    for (let i = 0; i < n; i++) { const o = ifd + 2 + i * 12; tags[v.getUint16(o, true)] = v.getUint16(o + 2, true) === 3 ? v.getUint16(o + 8, true) : v.getUint32(o + 8, true); }
+    first ??= tags; pages++; ifd = v.getUint32(ifd + 2 + n * 12, true);
+  }
+  const raw = inflateSync(r.bytes.subarray(first[273] + 2, first[273] + first[279]));
+  assert(pages === 3 && raw.length === first[256] * first[257], `pages ${pages}, raw ${raw.length} vs ${first[256]}x${first[257]}`); return `${pages} pages ${first[256]}×${first[257]}`;
+});
+await check('extract images', async () => {
+  const src = await runTool('jpg-to-pdf', [png, jpg]); const both = join(dir, 'two-images.pdf'); writeFileSync(both, src.bytes);
+  const r = await runTool('extract-images', [both]); const z = unzip(r.bytes); const imgs = Object.values(z);
+  assert(imgs.length === 2 && imgs.every((x) => x[0] === 0x89), Object.keys(z).join()); return r.note;
+});
+await check('text to pdf', async () => {
+  const r = await runTool('txt-to-pdf', [txt]); const t = await textOf(r.bytes); assert(/Shopping list/.test(t) && /milk/.test(t), t.slice(0, 100)); return r.note;
+});
+await check('text to pdf (hindi)', async () => {
+  const r = await runTool('txt-to-pdf', [hindi]); const d = await pdf(r); assert(d.getPageCount() === 1 && /not selectable/.test(r.note), r.note); return r.note;
+});
+await check('markdown to pdf', async () => {
+  const r = await runTool('md-to-pdf', [md]); const t = await textOf(r.bytes);
+  assert(/Project Title/.test(t) && /Apples/.test(t) && /const x = 1;/.test(t) && !/\*\*/.test(t), t.slice(0, 300)); return r.note;
+});
+await check('csv to pdf', async () => {
+  const r = await runTool('csv-to-pdf', [csv]); const d = await pdf(r); assert(d.getPageCount() >= 2, 'pages');
+  const t = await textOf(r.bytes); const p2 = t.split('\n')[1]; assert(/Name/.test(p2) && /Pune, MH/.test(t), 'header not repeated'); return r.note;
+});
+await check('ebook to pdf', async () => {
+  const r = await runTool('epub-to-pdf', [epub]); const t = await textOf(r.bytes);
+  assert(/Test Book/.test(t) && /Chapter One/.test(t) && /bright/.test(t) && /Chapter Two/.test(t), t.slice(0, 300)); return r.note;
+});
+await check('thumbmark', async () => {
+  const thumbImg = await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 1200; const x = c.getContext('2d');
+    x.fillStyle = '#f4f1ea'; x.fillRect(0, 0, 900, 1200); x.strokeStyle = '#2b2f6b'; x.lineWidth = 6;
+    for (let r = 20; r < 260; r += 16) { x.beginPath(); x.ellipse(450, 600, r * 0.8, r * 1.1, 0, 0, 7); x.stroke(); }
+    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9)); return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  const p = join(dir, 'thumb.jpg'); writeFileSync(p, Buffer.from(thumbImg));
+  const r = await runTool('thumbmark', [p]); assert(r.bytes[0] === 0x89 && r.name.endsWith('.png'), r.name);
+  const w = r.bytes.readUInt32BE(16), hgt = r.bytes.readUInt32BE(20); assert(w < 700 && hgt < 900 && w > 300, `${w}x${hgt}`); return `${w}×${hgt}`;
 });
 
 // Home screen search

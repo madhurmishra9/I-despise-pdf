@@ -205,6 +205,9 @@ select.input { appearance: none; -webkit-appearance: none; background-image: lin
 .result-badge { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--ok); box-shadow: 0 8px 20px color-mix(in srgb, var(--ok) 40%, transparent); animation: pop .35s cubic-bezier(.2,1.4,.5,1); }
 .result-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .result-preview canvas, .result-preview img { max-height: 220px; width: auto; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+.details { align-self: stretch; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 6px 14px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); text-align: left; font-size: .9rem; }
+.details dt { color: var(--muted); font-weight: 600; }
+.details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-self: stretch; }
 .result-actions.single { grid-template-columns: 1fr; max-width: 360px; justify-self: center; align-self: center; width: 100%; }
 details.next summary { font-weight: 700; cursor: pointer; min-height: 32px; display: flex; align-items: center; }

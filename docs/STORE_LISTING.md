@@ -15,7 +15,7 @@
 
 ## Promotional text (iOS, ≤170 chars)
 
-> 21 PDF tools that run entirely on your iPhone or iPad. Merge, compress, sign, OCR and more — no uploads, no account, no ads, works in airplane mode.
+> 49 PDF tools that run entirely on your iPhone or iPad. Merge, compress, sign, OCR, redact and more — no uploads, no account, no ads, works in airplane mode.
 
 ## Full description (both stores)
 
@@ -30,10 +30,14 @@ ORGANIZE
 • Organize — drag to reorder, rotate, delete or insert blank pages
 • Remove pages / Extract pages — tap the pages you want
 • Rotate PDF — all, odd, even or chosen pages
+• Split by text, bookmarks, size or down the middle of each page
+• Flip, pages per sheet (2 to 16-up), alternate & mix two scans
+• Bundle PDFs into a ZIP
 
 OPTIMIZE
 • Compress PDF — lossless, or stronger compression for scans and photos
 • Repair PDF — recover damaged files
+• Why is my PDF so big? — see what takes up the space
 
 CONVERT
 • Images to PDF — JPG, PNG, HEIC, WebP, with page size and margin options
@@ -41,16 +45,26 @@ CONVERT
 • PDF to text
 • OCR — turn scans into searchable, copyable PDFs (English)
 • Grayscale — print-friendly black and white
+• PDF to Excel / CSV, HTML, EPUB and multi-page TIFF
+• Extract the images from a PDF
+• Text, Markdown, CSV and EPUB e-books to PDF
 
 EDIT
 • Sign PDF — draw, type or upload your signature and place it anywhere
 • Watermark — center, tiled, top or bottom, with any colour and opacity
 • Page numbers — 6 positions, several formats
+• Fill PDF forms, headers & footers, Bates numbering
+• Invert colours — dark mode, sepia, high contrast
+• Thumbmark maker — a clean transparent thumb impression for forms
 • Crop, Flatten forms, Edit or remove metadata
 
 SECURITY
 • Protect PDF — AES-256 password encryption with permission controls
 • Unlock PDF — remove a password you know
+• Redact — permanently black out words you choose
+• Auto-redact — find and remove Aadhaar, PAN, card numbers, emails and phone numbers
+• Privacy risk scanner and redaction checker
+• File fingerprint — SHA-256, SHA-1 and MD5
 
 Save results to your device, share them to any app, or send them straight into another tool.
 ```

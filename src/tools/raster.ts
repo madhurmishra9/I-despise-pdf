@@ -12,12 +12,17 @@ export async function openForRender(file: InputFile, password?: string): Promise
 }
 
 export function toGray(canvas: HTMLCanvasElement) {
+  mapPixels(canvas, (r, g, b) => { const y = 0.2126 * r + 0.7152 * g + 0.0722 * b; return [y, y, y]; });
+}
+
+/** Replace every pixel's RGB with fn(r, g, b). */
+export function mapPixels(canvas: HTMLCanvasElement, fn: (r: number, g: number, b: number) => [number, number, number]) {
   const ctx = canvas.getContext('2d')!;
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
-    const y = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-    d[i] = d[i + 1] = d[i + 2] = y;
+    const [r, g, b] = fn(d[i], d[i + 1], d[i + 2]);
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
   }
   ctx.putImageData(img, 0, 0);
 }
@@ -28,7 +33,7 @@ export function toGray(canvas: HTMLCanvasElement) {
  */
 export async function rasterizePdf(
   doc: PdfJsDoc,
-  o: { dpi: number; quality: number; gray?: boolean; pages?: number[] },
+  o: { dpi: number; quality: number; gray?: boolean; pages?: number[]; filter?: (canvas: HTMLCanvasElement) => void },
   progress: (f: number, l?: string) => void,
   signal: AbortSignal,
 ): Promise<Uint8Array> {
@@ -41,6 +46,7 @@ export async function rasterizePdf(
     const vp = page.getViewport({ scale: 1 });
     const canvas = await renderPage(doc, pages[k] + 1, o.dpi / 72);
     if (o.gray) toGray(canvas);
+    o.filter?.(canvas);
     const jpg = await out.embedJpg(await canvasToBytes(canvas, 'image/jpeg', o.quality));
     canvas.width = canvas.height = 0;
     const p = out.addPage([vp.width, vp.height]);

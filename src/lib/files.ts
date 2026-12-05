@@ -17,6 +17,8 @@ export interface Output {
   bytes: Uint8Array;
   /** Optional one-line result summary shown to the user. */
   note?: string;
+  /** Optional label/value rows shown under the result (reports). */
+  details?: [string, string][];
 }
 
 let seq = 0;

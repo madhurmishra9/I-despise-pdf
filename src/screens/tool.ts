@@ -4,17 +4,24 @@ import { openPdf, renderThumb } from '../lib/pdfjs';
 import { UserError } from '../tools/common';
 import { I } from '../tools/icons';
 import { TOOLS } from '../tools';
-import type { CustomPanel, Field, Tool } from '../tools/types';
+import type { CustomPanel, Field, InputKind, Tool } from '../tools/types';
 
 /** Result of the previous tool, handed to the next one ("Continue with…"). */
 let carry: InputFile[] | null = null;
 
-const ACCEPT = { pdf: 'application/pdf,.pdf', image: 'image/*,.heic,.heif' };
+interface InputSpec { accept: string; ok: (f: File) => boolean; one: string; many: string; add: string }
 
-function isAccepted(t: Tool, f: File) {
-  if (t.input === 'pdf') return f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
-  return f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(f.name);
-}
+const INPUTS: Record<InputKind, InputSpec> = {
+  pdf: { accept: 'application/pdf,.pdf', ok: (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name), one: 'PDF file', many: 'PDF files', add: 'Add PDFs' },
+  image: { accept: 'image/*,.heic,.heif', ok: (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(f.name), one: 'image', many: 'images', add: 'Add images' },
+  text: { accept: 'text/plain,.txt,.text,.log', ok: (f) => f.type === 'text/plain' || /\.(txt|text|log)$/i.test(f.name), one: 'text file', many: 'text files', add: 'Add text files' },
+  markdown: { accept: 'text/markdown,text/plain,.md,.markdown,.txt', ok: (f) => /markdown/.test(f.type) || /\.(md|markdown|txt)$/i.test(f.name), one: 'Markdown file', many: 'Markdown files', add: 'Add Markdown files' },
+  csv: { accept: 'text/csv,text/tab-separated-values,.csv,.tsv', ok: (f) => /csv|tab-separated/.test(f.type) || /\.(csv|tsv)$/i.test(f.name), one: 'CSV file', many: 'CSV files', add: 'Add CSV files' },
+  epub: { accept: 'application/epub+zip,.epub', ok: (f) => f.type === 'application/epub+zip' || /\.epub$/i.test(f.name), one: 'EPUB book', many: 'EPUB books', add: 'Add books' },
+  any: { accept: '', ok: () => true, one: 'file', many: 'files', add: 'Add files' },
+};
+
+const isAccepted = (t: Tool, f: File) => INPUTS[t.input].ok(f);
 
 export function renderTool(root: HTMLElement, tool: Tool): () => void {
   let files: InputFile[] = carry ?? [];
@@ -25,7 +32,8 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
   let prefilledFor = '';
   let busy = false;
 
-  const picker = h('input', { type: 'file', accept: ACCEPT[tool.input], multiple: !!tool.multiple, class: 'visually-hidden', id: 'picker', tabIndex: -1 });
+  const spec = INPUTS[tool.input];
+  const picker = h('input', { type: 'file', accept: spec.accept || undefined, multiple: !!tool.multiple, class: 'visually-hidden', id: 'picker', tabIndex: -1 });
   const body = h('div', { class: 'tool-body' });
   const actionBtn = h('button', { class: 'btn primary block', disabled: true }, tool.action);
   const footer = h('div', { class: 'action-bar', hidden: true }, actionBtn);
@@ -42,7 +50,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
   const addFiles = (list: FileList | File[]) => {
     const incoming = [...list];
     const ok = incoming.filter((f) => isAccepted(tool, f));
-    if (ok.length < incoming.length) toast(tool.input === 'pdf' ? 'Only PDF files can be used here' : 'Only images can be used here', 'error');
+    if (ok.length < incoming.length) toast(`Only ${spec.many} can be used here`, 'error');
     if (!ok.length) return;
     files = tool.multiple ? [...files, ...ok.map(toInputFile)] : [toInputFile(ok[0])];
     draw();
@@ -58,7 +66,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
       h('span', { class: 'drop-icon', style: `--c:${tool.color}` }, icon(tool.icon, 40)),
       h('p', { class: 'drop-desc' }, tool.desc),
       h('span', { class: 'btn primary', style: `--accent:${tool.color}` }, icon(I.upload, 20),
-        tool.input === 'pdf' ? (tool.multiple ? 'Select PDF files' : 'Select PDF file') : 'Select images'),
+        `Select ${tool.multiple ? spec.many : spec.one}`),
       h('span', { class: 'muted small' }, 'Processed on your device — nothing is uploaded'));
     zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('over'); });
     zone.addEventListener('dragleave', () => zone.classList.remove('over'));
@@ -67,8 +75,8 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
   };
 
   const fileRow = (f: InputFile, i: number) => {
-    const thumb = h('span', { class: 'file-thumb' }, icon(tool.input === 'pdf' ? I.text : I.image, 20));
-    loadFileThumb(f, tool.input, thumb);
+    const thumb = h('span', { class: 'file-thumb' }, icon(tool.input === 'image' ? I.image : I.text, 20));
+    if (tool.input === 'pdf' || tool.input === 'image') loadFileThumb(f, tool.input, thumb);
     const move = (d: number) => { const j = i + d; if (j < 0 || j >= files.length) return; [files[i], files[j]] = [files[j], files[i]]; draw(); };
     return h('li', { class: 'file-row' },
       thumb,
@@ -100,7 +108,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
   const drawFiles = async () => {
     footer.hidden = false;
     const list = h('ul', { class: 'file-list' }, ...files.map(fileRow));
-    const add = tool.multiple ? h('button', { class: 'btn secondary', onclick: choose }, icon(I.plus, 18), tool.input === 'pdf' ? 'Add PDFs' : 'Add images') : h('button', { class: 'btn ghost', onclick: choose }, 'Choose another file');
+    const add = tool.multiple ? h('button', { class: 'btn secondary', onclick: choose }, icon(I.plus, 18), spec.add) : h('button', { class: 'btn ghost', onclick: choose }, 'Choose another file');
     const panelHost = h('div', { class: 'panel-host' });
     body.replaceChildren(...kids(
       h('section', { class: 'card' }, h('div', { class: 'row between' }, h('h2', { class: 'section-title' }, tool.multiple ? `${files.length} file${files.length === 1 ? '' : 's'}` : 'File'), tool.sortable && files.length > 1 ? h('span', { class: 'muted small' }, 'Order = page order') : null), list, add),
@@ -207,6 +215,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
         h('div', { class: 'result-badge' }, icon(I.check, 28)),
         h('h2', null, 'Done!'),
         first.note ? h('p', { class: 'muted' }, first.note) : null,
+        first.details?.length ? h('dl', { class: 'details' }, ...first.details.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])) : null,
         previewHost,
         h('ul', { class: 'file-list' }, ...outputs.map((o) => h('li', { class: 'file-row' },
           h('span', { class: 'file-meta' }, h('span', { class: 'file-name' }, o.name), h('span', { class: 'muted small' }, formatBytes(o.bytes.length))),
