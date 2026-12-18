@@ -29,8 +29,10 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 function append(el: Node, children: (Child | Child[])[]) {
   for (const c of children.flat()) {
     if (c === null || c === undefined || c === false) continue;
-    if (c instanceof Node) { el.appendChild(c); continue; }
-    el.appendChild(document.createTextNode(String(c))); // strings and numbers are always text, never parsed as HTML
+    // Strings and numbers always become text nodes, so they are never parsed as HTML.
+    if (typeof c === 'string' || typeof c === 'number') el.appendChild(document.createTextNode(String(c)));
+    else if (c instanceof Node) el.appendChild(c);
+    else el.appendChild(document.createTextNode(String(c)));
   }
 }
 
