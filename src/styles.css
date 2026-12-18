@@ -491,3 +491,10 @@ details.next[open] summary { margin-bottom: 12px; }
 .sp-bar { display: block; height: 14px; max-width: 100%; border-radius: 3px; background: var(--brand); }
 .font-preview { line-height: 1.2; word-break: break-word; min-height: 60px; }
 .font-glyphs { margin-top: 14px; font-size: 1.1rem; line-height: 1.6; color: var(--muted); word-break: break-all; }
+
+/* ---- privacy tools ---- */
+.totp-bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 10px auto; max-width: 260px; }
+.totp-bar span { display: block; height: 100%; background: var(--brand); transition: width .9s linear; }
+.totp-qr img { display: block; margin: 12px auto; border-radius: 8px; background: #fff; }
+.break { word-break: break-all; }
+#totp-code { letter-spacing: .06em; }
