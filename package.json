@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Local Toolbox: 568+ offline tools (PDF, images, audio & video, text, developer, data) for Android, iOS, Windows, macOS and Linux",
+  "description": "Local Toolbox: 569+ offline tools (PDF, images, audio & video, text, developer, data) for Android, iOS, Windows, macOS and Linux",
   "license": "MIT",
   "scripts": {
     "postinstall": "node scripts/copy-assets.mjs",

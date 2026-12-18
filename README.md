@@ -1,6 +1,6 @@
 # Local Toolbox
 
-568 free tools that run entirely on your device: PDF, images, audio & video, text, developer, data and more. No uploads, no account, no ads, and it works offline. One codebase builds the two store apps:
+569 free tools that run entirely on your device: PDF, images, audio & video, text, developer, data and more. No uploads, no account, no ads, and it works offline. One codebase builds the two store apps:
 
 | Platform | Store name | Bundle / package ID |
 |---|---|---|
@@ -13,7 +13,7 @@ Everything runs on the device. No uploads, no account, no ads, no analytics, and
 
 The same app also ships as **desktop installers**: Windows `.exe`, macOS `.dmg`, and Linux AppImage / `.deb`. See [docs/DESKTOP.md](docs/DESKTOP.md).
 
-## Tools (568)
+## Tools (569)
 
 Every tool runs on the device, offline. The home screen groups them into twelve sections, with search.
 
@@ -26,7 +26,7 @@ Every tool runs on the device, offline. The home screen groups them into twelve 
 | Developer | 90 | Regex tools · Diff · JWT · SQL / YAML / XML / HTML / CSS formatters · Encoders & decoders · Hashes · UUID / Nano ID · Timestamps · URL & query tools · cURL / fetch / Axios generators · HTTP references · Git helpers · SemVer · Cron · Subnet / IPv6 · chmod · Playgrounds · Code to image |
 | Design | 33 | Colour picker · Palettes · Gradients · Shadows · Contrast checker · Type scale · SVG tools · CSS generators · Colour-blindness simulator · Patterns & textures · Unit converters |
 | Audio & video | 40 | Audio trimmer, joiner, volume, fade, normalize, speed, tempo, pitch · Tone / noise / sweep / DTMF generators · Video trim, crop, resize, compress, rotate, speed, convert (WebM / MP4) · Video → GIF · Frame extractor · Screen, webcam and voice recorders · Webcam photo · Metronome |
-| Files | 12 | File inspector · Type detector · Hex viewer · File compare · Duplicate finder · Batch rename · ZIP create / extract · Archive browser |
+| Files | 13 | Open any file (documents, e-books, email, archives, code, media — whatever the extension) · File inspector · Type detector · Hex viewer · File compare · Duplicate finder · Batch rename · ZIP create / extract · Archive browser |
 | Privacy & security | 20 | Password & passphrase generators · EXIF viewer / remover · File & text encryption (AES-GCM) · TOTP codes · SSH / RSA key pairs · Checksums |
 | Calculators & utilities | 79 | Unit converters · Scientific calculator · Finance (loan, EMI, SIP, CAGR…) · Health · Date & time · Timers · QR and barcode generators · QR scanner · Random pickers · Number converters |
 | Business | 23 | Invoice, receipt, quote, purchase order, proforma and credit note generators · Expense report · Margin, markup, break-even, ROI / ROAS and ad-metric calculators |

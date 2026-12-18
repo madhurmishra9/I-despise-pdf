@@ -33,6 +33,7 @@ import { IMAGE_CORE } from './live/image-core';
 import { IMAGE_FX } from './live/image-fx';
 import { IMAGE_MAKE } from './live/image-make';
 import { FILE_TOOLS } from './live/files';
+import { OPEN_TOOLS } from './live/file-open';
 import { MEDIA_AUDIO } from './live/media-audio';
 import { MEDIA_VIDEO } from './live/media-video';
 import { MEDIA_WIDGETS } from './live/media-rec';
@@ -68,7 +69,7 @@ export const TOOLS: AnyTool[] = [
   ...SOCIAL_TOOLS,
   ...IMAGE_CORE,
   ...IMAGE_FX,
-  ...IMAGE_MAKE, ...FILE_TOOLS,
+  ...IMAGE_MAKE, ...OPEN_TOOLS, ...FILE_TOOLS,
   ...MEDIA_AUDIO, ...MEDIA_VIDEO, ...MEDIA_WIDGETS,
 ];
 

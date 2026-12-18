@@ -23,7 +23,7 @@ async function raw(f: InputFile): Promise<PDFDocument> { try { return await P.op
 let lastViewer: PdfJsDoc | null = null;
 
 // ---------- viewer ----------
-function viewerNode(doc: PdfJsDoc, name: string, presentation = false): HTMLElement {
+export function viewerNode(doc: PdfJsDoc, name: string, presentation = false): HTMLElement {
   const n = doc.numPages; let zoom = 1; let fitW = 0; const sizes: { w: number; h: number }[] = [];
   const wrap = h('div', { class: 'pv' + (presentation ? ' pv-small' : ''), id: 'pv' }); const pages = h('div', { class: 'pv-pages', id: 'pv-pages' });
   const pageIn = h('input', { class: 'input pv-num', id: 'pv-page', type: 'number', min: 1, max: n, value: 1, 'aria-label': 'Page number' }) as HTMLInputElement;

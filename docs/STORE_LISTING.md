@@ -5,17 +5,17 @@
 | | Google Play | App Store |
 |---|---|---|
 | App name (≤30 chars) | Local Toolbox | Local Toolbox |
-| Subtitle (iOS, ≤30) | — | 568 offline tools, no uploads |
+| Subtitle (iOS, ≤30) | — | 569 offline tools, no uploads |
 | Category | Productivity | Productivity (secondary: Business) |
 | Price | Free, no in-app purchases, no ads | Free, no in-app purchases, no ads |
 
 ## Short description (Play, ≤80 chars)
 
-> 568 offline tools: PDF, image, video, text & dev. Nothing is ever uploaded.
+> 569 offline tools: PDF, image, video, text & dev. Nothing is ever uploaded.
 
 ## Promotional text (iOS, ≤170 chars)
 
-> 568 tools that run entirely on your iPhone or iPad: PDF, images, audio & video, text, developer and more. No uploads, no account, no ads, works in airplane mode.
+> 569 tools that run entirely on your iPhone or iPad: PDF, images, audio & video, text, developer and more. No uploads, no account, no ads, works in airplane mode.
 
 ## Full description (both stores)
 
@@ -88,7 +88,7 @@ AND 488 MORE OFFLINE TOOLS
 • Calculators & utilities (79): units, finance, dates, timers, QR codes and scanner, barcodes
 • Business (23): invoices, receipts, quotes, purchase orders, margin and ROI calculators
 • Social media (17): post and banner images for every platform, caption tools
-• Files (12): ZIP, hex viewer, batch rename, duplicate finder
+• Files (13): open any file whatever its extension, ZIP, hex viewer, batch rename, duplicate finder
 
 Save results to your device, share them to any app, or send them straight into another tool.
 

@@ -104,7 +104,7 @@ await page.setContent(`<body style="margin:0;width:1024px;height:500px;display:f
   background:linear-gradient(135deg,#FF6B4A,#E5322D 50%,#A3123A);font-family:'Inter Display','Inter',sans-serif;color:#fff">
   ${svg(scaled(1.15, ART), 300)}
   <div><div style="font-weight:900;font-size:64px;letter-spacing:-2px;line-height:1">Local Toolbox</div>
-  <div style="font-weight:600;font-size:30px;margin-top:18px;opacity:.95">568 tools. 100% offline.</div>
+  <div style="font-weight:600;font-size:30px;margin-top:18px;opacity:.95">569 tools. 100% offline.</div>
   <div style="font-weight:500;font-size:22px;margin-top:10px;opacity:.85">PDF · Images · Video · Text · Code · and more</div></div></body>`);
 await page.screenshot({ path: join(REPO, 'assets/play-feature-graphic.png') });
 await b.close();

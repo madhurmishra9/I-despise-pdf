@@ -547,3 +547,35 @@ details.next[open] summary { margin-bottom: 12px; }
 .pres-timer { left: 12px; }
 .pres-close { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
 .pv-label { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+/* Open Any File */
+.fv-code { margin: 0; max-height: 70vh; overflow: auto; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: 13px; line-height: 1.55; tab-size: 4; white-space: pre; }
+.fv-code code { background: none; padding: 0; font: inherit; }
+.hljs-comment, .hljs-quote { color: #6a737d; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-doctag { color: #c2185b; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string { color: #1a7f37; }
+.hljs-number, .hljs-literal, .hljs-variable, .hljs-template-variable, .hljs-tag .hljs-attr, .hljs-attr { color: #0550ae; }
+.hljs-title, .hljs-section, .hljs-name, .hljs-selector-id, .hljs-selector-class, .hljs-type { color: #8250df; }
+.hljs-meta, .hljs-symbol, .hljs-bullet, .hljs-link { color: #953800; }
+.hljs-deletion { color: #cf222e; }
+.hljs-emphasis { font-style: italic; } .hljs-strong { font-weight: 700; }
+:root[data-theme="dark"] .hljs-comment, :root[data-theme="dark"] .hljs-quote { color: #8b949e; }
+:root[data-theme="dark"] .hljs-keyword, :root[data-theme="dark"] .hljs-selector-tag, :root[data-theme="dark"] .hljs-built_in, :root[data-theme="dark"] .hljs-doctag { color: #ff7b9c; }
+:root[data-theme="dark"] .hljs-string, :root[data-theme="dark"] .hljs-regexp, :root[data-theme="dark"] .hljs-addition, :root[data-theme="dark"] .hljs-attribute { color: #7ee787; }
+:root[data-theme="dark"] .hljs-number, :root[data-theme="dark"] .hljs-literal, :root[data-theme="dark"] .hljs-variable, :root[data-theme="dark"] .hljs-attr { color: #79c0ff; }
+:root[data-theme="dark"] .hljs-title, :root[data-theme="dark"] .hljs-section, :root[data-theme="dark"] .hljs-name, :root[data-theme="dark"] .hljs-type { color: #d2a8ff; }
+:root[data-theme="dark"] .hljs-meta, :root[data-theme="dark"] .hljs-symbol, :root[data-theme="dark"] .hljs-bullet, :root[data-theme="dark"] .hljs-link { color: #ffa657; }
+.fv-doc { max-height: 75vh; overflow: auto; padding: 20px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.fv-doc h2 { font-size: 1.4rem; margin: 18px 0 8px; } .fv-doc h3 { font-size: 1.1rem; margin: 16px 0 6px; } .fv-doc p { margin: 0 0 10px; }
+.fv-doc .center { text-align: center; } .fv-quote { border-left: 3px solid var(--line); padding-left: 12px; color: var(--text-2); }
+.fv-pre { white-space: pre-wrap; font-size: 13px; } .fv-docimg { max-width: 100%; height: auto; }
+.fv-pagebreak { border: 0; border-top: 1px dashed var(--line); margin: 18px 0; }
+.fv-list { list-style: none; padding-left: 4px; margin: 0 0 10px; } .fv-list li { margin: 4px 0; } .fv-marker { display: inline-block; min-width: 1.6em; color: var(--text-2); }
+.fv-reader { display: grid; gap: 10px; }
+.fv-booknav { display: flex; gap: 8px; align-items: center; } .fv-booknav .fv-chapter { flex: 1 1 0; min-width: 0; width: auto; }
+.fv-book { max-height: 75vh; overflow: auto; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; }
+.fv-book img { max-width: 100%; height: auto; }
+.fv-font { display: grid; gap: 6px; overflow: hidden; } .fv-font p { margin: 0; line-height: 1.25; overflow-wrap: anywhere; } .fv-glyphs { color: var(--text-2); }
+.fv-arch .fv-inner { border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-height: 120px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.fv-inner .out-block { margin: 0; } .fv-inner-head { margin: 0; overflow-wrap: anywhere; }
+.arch-item.on { background: var(--surface-2, rgba(127,127,127,.12)); box-shadow: inset 3px 0 0 var(--brand); }

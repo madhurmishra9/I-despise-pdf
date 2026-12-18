@@ -10,6 +10,8 @@ export function sanitizeHtml(html: string): DocumentFragment {
     RETURN_DOM_FRAGMENT: true,
     FORBID_TAGS: ['style', 'form', 'input', 'button', 'iframe', 'object', 'embed', 'link', 'meta', 'base'],
     FORBID_ATTR: ['style', 'srcset'],
+    // DOMPurify's default URL rule plus blob:, so pictures we unpacked locally (e-books, emails) survive.
+    ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel|blob):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
   }) as DocumentFragment;
   // Only keep images that are inline data, never remote URLs (the app is offline).
   frag.querySelectorAll('img').forEach((img) => { if (!/^(data|blob):/i.test(img.getAttribute('src') ?? '')) img.removeAttribute('src'); });
