@@ -27,6 +27,7 @@ import { UTIL_CODES } from './live/util-codes';
 import { UTIL_NUMBERS } from './live/util-numbers';
 import { DESIGN_TOOLS } from './live/design';
 import { PRIVACY_TOOLS } from './live/privacy';
+import { BUSINESS_TOOLS } from './live/business';
 
 export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
@@ -52,6 +53,7 @@ export const TOOLS: AnyTool[] = [
   ...UTIL_NUMBERS,
   ...DESIGN_TOOLS,
   ...PRIVACY_TOOLS,
+  ...BUSINESS_TOOLS,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

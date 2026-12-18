@@ -24,7 +24,7 @@ export const PAGE: Record<string, [number, number]> = {
   a4: [595.28, 841.89], letter: [612, 792], legal: [612, 1008], a5: [419.53, 595.28],
 };
 
-interface Backend {
+export interface Backend {
   measure(text: string, s: Style): number;
   text(str: string, x: number, baseline: number, s: Style): void;
   rect(x: number, y: number, w: number, h: number, fill: string): void;
@@ -50,7 +50,7 @@ export async function isLatin(text: string): Promise<boolean> {
   return true;
 }
 
-async function pdfBackend(page: PageSetup): Promise<Backend> {
+export async function pdfBackend(page: PageSetup): Promise<Backend> {
   const doc = await PDFDocument.create();
   const fonts = new Map<string, PDFFont>();
   for (const fam of Object.keys(STD) as Family[]) for (let i = 0; i < 4; i++) fonts.set(`${fam}${i}`, await doc.embedFont(STD[fam][i]));
@@ -73,7 +73,7 @@ const CSS_FAMILY: Record<Family, string> = {
   mono: 'ui-monospace, Menlo, Consolas, "Noto Sans Mono", monospace',
 };
 
-async function canvasBackend(page: PageSetup, scale = 2): Promise<Backend> {
+export async function canvasBackend(page: PageSetup, scale = 2): Promise<Backend> {
   const doc = await PDFDocument.create();
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(page.width * scale);

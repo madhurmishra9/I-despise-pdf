@@ -6,7 +6,7 @@ import { fChk, fNum, fSel, fSeg, fText, fail, lines, note, num, out, pairTool, s
 const T = (d: Parameters<typeof textTool>[1]) => textTool('text', d);
 const SAMPLE = `The quick brown fox jumps over the lazy dog. The dog didn't mind.
 
-Contact us at hello@example.com or visit https://example.com/docs?ref=app — follow @jellyfish and #offline tips.
+Contact us at hello@example.com or visit https://example.com/docs?ref=app — follow @offlinetools and #offline tips.
 Call +1 (555) 123-4567 before 5 pm. Prices start at 19.99 and rise 12% yearly.`;
 const LIST = `banana\nApple\ncherry\napple\n\nbanana\nDate\n  fig  `;
 

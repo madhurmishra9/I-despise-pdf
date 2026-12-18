@@ -76,7 +76,7 @@ export const REGEX_PATTERNS: [string, string, string, string][] = [
   ['Percentage', '[-+]?\\d+(?:\\.\\d+)?%', '12.5%', 'Numbers'],
   ['Semantic version', '\\bv?(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?\\b', 'v1.4.0-beta.2', 'Code'],
   ['Hashtag', '#[\\p{L}\\p{N}_]+', '#offline', 'Social'],
-  ['@mention', '@[A-Za-z0-9_]{1,30}', '@jellyfish', 'Social'],
+  ['@mention', '@[A-Za-z0-9_]{1,30}', '@offlinetools', 'Social'],
   ['Username (3–16, letters, digits, _ -)', '^[a-zA-Z0-9_-]{3,16}$', 'jane_doe-99', 'Validation'],
   ['Strong password (8+, upper, lower, digit, symbol)', '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{8,}$', 'Str0ng!Pass', 'Validation'],
   ['URL slug', '^[a-z0-9]+(?:-[a-z0-9]+)*$', 'my-blog-post-2', 'Validation'],
