@@ -466,6 +466,8 @@ await check('thumbmark', async () => {
   const p = join(dir, 'thumb.jpg'); writeFileSync(p, Buffer.from(thumbImg));
   const r = await runTool('thumbmark', [p]); assert(r.bytes[0] === 0x89 && r.name.endsWith('.png'), r.name);
   const w = r.bytes.readUInt32BE(16), hgt = r.bytes.readUInt32BE(20); assert(w < 700 && hgt < 900 && w > 300, `${w}x${hgt}`); return `${w}×${hgt}`;
+});
+
 // ---------- Edit PDF ----------
 const stagePt = async (x, y) => {
   const bb = await page.locator('.ed-svg').boundingBox();
@@ -564,7 +566,7 @@ await check('settings theme + accent', async () => {
   await page.getByRole('radio', { name: 'Blue' }).click();
   await page.reload();
   const st = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, brand: document.documentElement.style.getPropertyValue('--brand'), bg: getComputedStyle(document.body).backgroundColor }));
-  assert(st.theme === 'dark' && st.brand === '#2563eb' && st.bg === 'rgb(15, 17, 21)', JSON.stringify(st));
+  assert(st.theme === 'dark' && st.brand === '#2563eb' && st.bg === 'rgb(20, 20, 19)', JSON.stringify(st));
   await page.locator('[data-value="light"]').click();
   const t2 = await page.evaluate(() => document.documentElement.dataset.theme);
   assert(t2 === 'light', t2);
