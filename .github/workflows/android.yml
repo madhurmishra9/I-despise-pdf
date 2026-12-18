@@ -79,7 +79,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends ffmpeg poppler-utils fonts-dejavu-core
-          python -m pip install -q Pillow==13.0.0 pypdf==6.17.0 reportlab==5.0.1 python-docx==1.2.0 python-pptx==1.0.2 openpyxl==3.1.5
+          python -m pip install -q Pillow==13.0.0 pypdf==6.17.0 reportlab==5.0.1 python-docx==1.2.0 python-pptx==1.0.2 openpyxl==3.1.5 cryptography==50.0.1
       - name: End-to-end test of the app (network blocked)
         run: node tests/e2e.mjs
       - name: Test every tool one by one (network blocked)
