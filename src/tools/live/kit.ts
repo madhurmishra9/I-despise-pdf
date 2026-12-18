@@ -67,7 +67,7 @@ export const fNum = (key: string, label: string, def: number, x: { min?: number;
   ({ type: 'number', key, label, default: def, ...x });
 export const fText = (key: string, label: string, def = '', x: { placeholder?: string; help?: string; showIf?: (o: Opts) => boolean } = {}): Field =>
   ({ type: 'text', key, label, default: def, ...x });
-export const fArea = (key: string, label: string, def = '', x: { placeholder?: string; help?: string } = {}): Field =>
+export const fArea = (key: string, label: string, def = '', x: { placeholder?: string; help?: string; showIf?: (o: Opts) => boolean } = {}): Field =>
   ({ type: 'textarea', key, label, default: def, ...x });
 export const fSel = (key: string, label: string, options: [string, string][], def = options[0][0], x: { help?: string; showIf?: (o: Opts) => boolean } = {}): Field =>
   ({ type: 'select', key, label, options, default: def, ...x });

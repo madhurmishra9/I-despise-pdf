@@ -29,10 +29,13 @@
     "highlight.js": "^11.13.0",
     "js-beautify": "^2.0.3",
     "js-yaml": "^5.6.0",
+    "jsbarcode": "^3.12.3",
     "jsonpath-plus": "^11.3.0",
+    "jsqr": "^1.4.0",
     "katex": "^0.16.47",
     "marked": "^16.4.2",
     "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
     "sql-formatter": "^15.10.1",
     "tesseract.js": "^7.0.0",
     "turndown": "^7.2.5"
@@ -43,6 +46,7 @@
     "@capacitor/ios": "^9.0.0",
     "@types/js-beautify": "^1.14.3",
     "@types/js-yaml": "^4.0.9",
+    "@types/qrcode": "^1.5.6",
     "@types/turndown": "^5.0.6",
     "typescript": "^5.9.3",
     "vite": "^8.4.1"

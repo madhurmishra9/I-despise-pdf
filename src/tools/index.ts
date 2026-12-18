@@ -20,6 +20,11 @@ import { DEV_WEB } from './live/dev-web';
 import { DEV_NET } from './live/dev-net';
 import { DEV_PLAY } from './live/dev-play';
 import { DATA_TOOLS } from './live/data';
+import { UTIL_CALC } from './live/util-calc';
+import { UTIL_MONEY } from './live/util-money';
+import { UTIL_TIME } from './live/util-time';
+import { UTIL_CODES } from './live/util-codes';
+import { UTIL_NUMBERS } from './live/util-numbers';
 
 export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
@@ -38,6 +43,11 @@ export const TOOLS: AnyTool[] = [
   ...TEXT_TOOLS,
   ...DEV_CODE, ...DEV_ENCODE, ...DEV_WEB, ...DEV_NET, ...DEV_PLAY,
   ...DATA_TOOLS,
+  ...UTIL_CALC,
+  ...UTIL_MONEY,
+  ...UTIL_TIME,
+  ...UTIL_CODES,
+  ...UTIL_NUMBERS,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

@@ -206,7 +206,7 @@ export function chartSVG(kind: string, labels: string[], series: { name: string;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-label="${esc(o.title || 'Chart')}">${parts.join('')}</svg>`;
 }
-async function svgToPng(svg: string, scale = 2): Promise<Blob> {
+export async function svgToPng(svg: string, scale = 2): Promise<Blob> {
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
     const img = new Image(); img.src = url; await img.decode();
@@ -215,7 +215,7 @@ async function svgToPng(svg: string, scale = 2): Promise<Blob> {
     return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('PNG export failed'))), 'image/png'));
   } finally { URL.revokeObjectURL(url); }
 }
-const appMode = (): 'light' | 'dark' => (document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+export const appMode = (): 'light' | 'dark' => (document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
 
 // ---------- CSV cleaning ----------
 function cleanGrid(grid: Grid, o: Record<string, any>) {
