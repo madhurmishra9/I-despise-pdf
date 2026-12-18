@@ -112,6 +112,7 @@ export type Block =
   | { t: 'stats'; items: [string, string | number][]; label?: string }
   | { t: 'table'; rows: (string | number)[][]; head?: string[]; label?: string; name?: string }
   | { t: 'image'; blob: Blob; name: string; label?: string; width?: number; height?: number; checker?: boolean }
+  | { t: 'media'; blob: Blob; name: string; kind: 'audio' | 'video'; label?: string; width?: number; height?: number }
   | { t: 'file'; output: Output; label?: string }
   | { t: 'node'; el: HTMLElement; label?: string }
   | { t: 'html'; html: string; label?: string }

@@ -29,8 +29,9 @@ const fx = await fixtures();
 
 const server = await preview({ preview: { port: 4181, strictPort: true }, logLevel: 'silent' });
 const base = 'http://localhost:4181/';
-const browser = await chromium.launch();
-const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 420, height: 900 }, deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'] });
+// Fake camera, microphone and screen, so the recorders can be tested without hardware or prompts.
+const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--auto-accept-this-tab-capture', '--autoplay-policy=no-user-gesture-required'] });
+const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 420, height: 900 }, deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write', 'camera', 'microphone'] });
 const blocked = new Set();
 await ctx.route('**/*', (route) => {
   const u = new URL(route.request().url());
@@ -84,7 +85,8 @@ async function snapshot() {
           px = { tl: pick(0, 0), c: pick(w >> 1, hh >> 1), br: pick(w - 1, hh - 1) };
         } catch {}
         blocks.push({ t: 'image', name: b.name, type: b.blob.type, size: b.blob.size, w, h: hh, px, label: b.label, b64: b.blob.size < 4e6 ? b64(new Uint8Array(await b.blob.arrayBuffer())) : null });
-      } else if (b.t === 'file') blocks.push({ t: 'file', name: b.output.name, mime: b.output.mime, size: b.output.bytes.length, b64: b.output.bytes.length < 8e6 ? b64(b.output.bytes) : null, label: b.label });
+      } else if (b.t === 'media') blocks.push({ t: 'media', kind: b.kind, name: b.name, type: b.blob.type, size: b.blob.size, label: b.label, b64: b.blob.size < 3e7 ? b64(new Uint8Array(await b.blob.arrayBuffer())) : null });
+      else if (b.t === 'file') blocks.push({ t: 'file', name: b.output.name, mime: b.output.mime, size: b.output.bytes.length, b64: b.output.bytes.length < 8e6 ? b64(b.output.bytes) : null, label: b.label });
       else if (b.t === 'node') blocks.push({ t: 'node', text: el?.textContent ?? '', html: el?.innerHTML ?? '', label: b.label });
       else if (b.t === 'html') blocks.push({ t: 'html', text: el?.querySelector('.out-html')?.textContent ?? '', html: el?.querySelector('.out-html')?.innerHTML ?? '', label: b.label });
       else if (b.t === 'note') blocks.push({ t: 'note', kind: b.kind, text: b.text });
@@ -106,6 +108,7 @@ function result(raw) {
     stat: (k) => { for (const s of of('stats')) if (k in s.items) return s.items[k]; throw new Fail(`no stat “${k}” (have ${of('stats').flatMap((s) => Object.keys(s.items)).join(', ')})`); },
     table: (i = 0) => at('table', i),
     image: (i = 0) => at('image', i),
+    media: (i = 0) => { const m = at('media', i); return { ...m, bytes: m.b64 ? Buffer.from(m.b64, 'base64') : null }; },
     file: (i = 0) => { const f = at('file', i); return { ...f, bytes: f.b64 ? Buffer.from(f.b64, 'base64') : null }; },
     html: (i = 0) => at('html', i),
     node: (i = 0) => at('node', i),

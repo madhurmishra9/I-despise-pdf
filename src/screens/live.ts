@@ -76,6 +76,15 @@ export function renderBlock(b: Block, toolName: string): HTMLElement {
           h('button', { class: 'btn secondary sm', onclick: async () => save(await blobOutput(b.blob, b.name)) }, icon(I.download, 16), canShare() ? 'Save' : 'Save as…'),
           canShare() ? h('button', { class: 'btn secondary sm', onclick: async () => share(await blobOutput(b.blob, b.name)) }, icon(I.share, 16), 'Share') : null));
     }
+    case 'media': {
+      const url = URL.createObjectURL(b.blob);
+      const el = b.kind === 'video' ? h('video', { class: 'out-video', src: url, controls: true, playsinline: true, preload: 'metadata' }) : h('audio', { class: 'out-audio', src: url, controls: true, preload: 'metadata' });
+      const meta = h('span', { class: 'mono small muted' }, [b.width && b.height ? `${b.width}×${b.height}` : '', formatBytes(b.blob.size)].filter(Boolean).join(' · '));
+      return h('section', { class: 'out-block', 'data-out': 'media', 'data-name': b.name }, label, el, meta,
+        h('div', { class: 'out-actions' },
+          h('button', { class: 'btn secondary sm', onclick: async () => save(await blobOutput(b.blob, b.name)) }, icon(I.download, 16), canShare() ? 'Save' : 'Save as…'),
+          canShare() ? h('button', { class: 'btn secondary sm', onclick: async () => share(await blobOutput(b.blob, b.name)) }, icon(I.share, 16), 'Share') : null));
+    }
     case 'file':
       return h('section', { class: 'out-block', 'data-out': 'file', 'data-name': b.output.name }, label,
         h('div', { class: 'file-row' }, h('span', { class: 'file-meta' }, h('span', { class: 'file-name' }, b.output.name), h('span', { class: 'mono' }, formatBytes(b.output.bytes.length)))),

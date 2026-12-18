@@ -216,7 +216,7 @@ const sprite = fileTool(S, { id: 'sprite-sheet-generator', name: 'Sprite Sheet G
   } });
 
 // ---------- GIF ----------
-const gifMaker = fileTool(S, { id: 'gif-maker', name: 'GIF Maker', desc: 'Turn a set of images into an animated GIF — frame time, looping, size and a boomerang option', icon: I.play, group: 'Create', keywords: 'gif maker animated gif creator images to gif slideshow animation frames', accept: 'image', multiple: true, minFiles: 2, action: 'Make GIF',
+export const gifMaker = fileTool(S, { id: 'gif-maker', name: 'GIF Maker', desc: 'Turn a set of images into an animated GIF — frame time, looping, size and a boomerang option', icon: I.play, group: 'Create', keywords: 'gif maker animated gif creator images to gif slideshow animation frames', accept: 'image', multiple: true, minFiles: 2, action: 'Make GIF',
   fields: [fNum('delay', 'Time per frame (ms)', 500, { min: 20, max: 10000 }), fNum('width', 'Width (px)', 480, { min: 16, max: 1600 }), fSel('loop', 'Repeat', [['0', 'Forever'], ['1', 'Play twice'], ['-1', 'Play once']], '0'), fChk('boomerang', 'Boomerang (play forwards then back)', false), fSel('fit', 'Different sizes', [['contain', 'Fit inside (bars)'], ['cover', 'Fill & crop']], 'contain'), fColor('bgc', 'Bar colour', '#ffffff'), fNum('colors', 'Colours per frame', 256, { min: 2, max: 256 })],
   fn: async (ctx) => {
     const o = ctx.opts; const list = await loadAll(ctx.files); const W = Math.max(16, Math.min(1600, Math.round(Number(o.width)) || 480)); const first = list[0].s; const H = Math.max(1, Math.round((first.height * W) / first.width));

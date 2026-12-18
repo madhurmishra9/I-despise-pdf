@@ -38,12 +38,14 @@
     "jsqr": "^1.4.0",
     "katex": "^0.16.47",
     "marked": "^16.4.2",
+    "mp4-muxer": "^5.2.2",
     "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "sql-formatter": "^15.10.1",
     "svgo": "^4.1.0",
     "tesseract.js": "^7.0.0",
-    "turndown": "^7.2.5"
+    "turndown": "^7.2.5",
+    "webm-muxer": "^5.1.4"
   },
   "devDependencies": {
     "@capacitor/android": "^9.0.0",

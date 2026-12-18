@@ -362,7 +362,7 @@ details.next[open] summary { margin-bottom: 12px; }
 .out-text.nowrap { white-space: pre; overflow-x: auto; word-break: normal; }
 .out-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .out-stats dt { display: none; }
-.out-stats dd { flex: 1 1 140px; display: flex; flex-direction: column-reverse; gap: 2px; padding: 8px 12px; border-radius: var(--r-ctl); background: var(--surface-2); font-family: var(--mono); font-size: 1rem; font-weight: 600; word-break: break-word; }
+.out-stats dd { margin: 0; flex: 1 1 140px; display: flex; flex-direction: column-reverse; gap: 2px; padding: 8px 12px; border-radius: var(--r-ctl); background: var(--surface-2); font-family: var(--mono); font-size: 1rem; font-weight: 600; word-break: break-word; }
 .out-stats dd::after { content: attr(data-k); font-family: var(--font); font-size: .75rem; font-weight: 400; color: var(--text-2); }
 .table-wrap { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: var(--r-ctl); }
 .out-table { border-collapse: collapse; width: 100%; font-size: .8125rem; }
@@ -508,3 +508,16 @@ details.next[open] summary { margin-bottom: 12px; }
 .arch-name { overflow-wrap: anywhere; font-size: 14px; }
 .arch-preview { border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-height: 120px; display: grid; gap: 10px; align-content: start; }
 .arch-text { margin: 0; max-height: 360px; overflow: auto; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Audio and video results */
+.out-audio { width: 100%; }
+.out-video { max-width: 100%; max-height: 60vh; border-radius: var(--r-sm); background: #000; align-self: flex-start; }
+.rec-preview { width: 100%; align-self: center; }
+.rec-out:not(:has(#rec-result > *)) { display: none; }
+.rec-meter { width: min(320px, 100%); height: 8px; border-radius: 4px; background: var(--surface-2, rgba(127, 127, 127, .18)); overflow: hidden; margin: 4px auto 12px; }
+.rec-level { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--ok, #00b894); transition: width 60ms linear; }
+.met-dots { display: flex; justify-content: center; gap: 12px; margin: 8px 0 16px; flex-wrap: wrap; }
+.met-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted, #8a8f98); }
+.met-dot.first { border-color: var(--brand); }
+.met-dot.on { background: var(--text); border-color: var(--text); }
+.met-dot.first.on { background: var(--brand); border-color: var(--brand); }

@@ -33,6 +33,9 @@ import { IMAGE_CORE } from './live/image-core';
 import { IMAGE_FX } from './live/image-fx';
 import { IMAGE_MAKE } from './live/image-make';
 import { FILE_TOOLS } from './live/files';
+import { MEDIA_AUDIO } from './live/media-audio';
+import { MEDIA_VIDEO } from './live/media-video';
+import { MEDIA_WIDGETS } from './live/media-rec';
 
 export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
@@ -63,6 +66,7 @@ export const TOOLS: AnyTool[] = [
   ...IMAGE_CORE,
   ...IMAGE_FX,
   ...IMAGE_MAKE, ...FILE_TOOLS,
+  ...MEDIA_AUDIO, ...MEDIA_VIDEO, ...MEDIA_WIDGETS,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);
