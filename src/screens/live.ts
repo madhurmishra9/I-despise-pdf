@@ -263,7 +263,7 @@ export function renderLive(root: HTMLElement, tool: LiveTool): () => void {
   drawFiles();
   drawFields();
   // Tools without a required input show their result straight away.
-  if (!inp || (inp.type === 'text' && inp.optional)) { if (tool.action) void run(); else schedule(0); }
+  if (!inp || (inp.type === 'text' && inp.optional) || (inp.type === 'file' && inp.minFiles === 0)) { if (tool.action) void run(); else schedule(0); }
   return () => { clearTimeout(timer); ac?.abort(); };
 }
 
