@@ -38,6 +38,16 @@ await check('internet blocked', async () => {
   const r = await win.evaluate(async () => { try { await fetch('https://example.com/'); return 'reached'; } catch (e) { return 'blocked'; } });
   assert(r === 'blocked', r); return r;
 });
+await check('only camera / microphone permissions allowed', async () => {
+  const r = await win.evaluate(async () => {
+    const q = async (name) => { try { return (await navigator.permissions.query({ name })).state; } catch { return 'unsupported'; } };
+    const geo = await new Promise((res) => navigator.geolocation.getCurrentPosition(() => res('granted'), (e) => res(e.code === 1 ? 'denied' : `error ${e.code}`), { timeout: 3000 }));
+    return { camera: await q('camera'), microphone: await q('microphone'), notifications: Notification.permission === 'granted' ? 'granted' : await q('notifications'), geolocation: geo };
+  });
+  assert(r.geolocation === 'denied', `geolocation ${r.geolocation}`); assert(r.notifications !== 'granted', `notifications ${r.notifications}`);
+  assert(r.camera !== 'denied' && r.microphone !== 'denied', `camera ${r.camera}, microphone ${r.microphone}`);
+  return JSON.stringify(r);
+});
 await check('navigation away blocked', async () => {
   await win.evaluate(() => { location.href = 'https://example.com/'; }); await win.waitForTimeout(800);
   assert(win.url().startsWith('app://'), win.url()); return 'stayed on app://';
