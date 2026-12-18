@@ -62,7 +62,7 @@ export function choose(k: Kind, name: string, b: Uint8Array): View {
   if (m === 'text/html') return 'html';
   if (m === 'text/markdown' || ext === 'md' || ext === 'markdown') return 'markdown';
   if (m === 'application/rtf') return 'rtf';
-  if (m === 'application/json' || ext === 'ipynb') return 'json';
+  if (m === 'application/json' || ext === 'json' || ext === 'ipynb') return 'json';
   if (/^text\/(csv|tab-separated-values)/.test(m) || ext === 'csv' || ext === 'tsv') return 'table';
   if (m === 'text/vcard' || m === 'text/calendar') return 'cards';
   if (looksText(b)) {
@@ -332,7 +332,7 @@ async function archiveView(s: Src): Promise<Block[]> {
       const bytes = await e.data(); const { renderBlock } = await import('../../screens/live');
       const blocks = s.depth + 1 >= MAX_DEPTH ? binaryView({ name: e.path, bytes, depth: s.depth + 1 }) : await present({ name: e.path.split('/').pop() || e.path, bytes, depth: s.depth + 1 }, 'auto', new AbortController().signal);
       pane.replaceChildren(h('p', { class: 'small fv-inner-head' }, h('strong', null, e.path)), ...blocks.map((b) => renderBlock(b, 'Open Any File')));
-    } catch (err: any) { pane.replaceChildren(h('p', { class: 'note warn' }, String(err?.message ?? err))); }
+    } catch (err: any) { const p = h('p', { class: 'note warn' }); p.textContent = String(err?.message ?? err); pane.replaceChildren(p); }
   };
   const list = h('ul', { class: 'arch-list', role: 'list' }, ...files.slice(0, 3000).map((e) => {
     const btn = h('button', { class: 'arch-item', type: 'button', 'data-path': e.path }, h('span', { class: 'arch-name' }, e.path), h('span', { class: 'mono small muted' }, [size(e.size), e.encrypted ? 'locked' : ''].filter(Boolean).join(' · ')));

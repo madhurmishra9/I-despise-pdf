@@ -2,6 +2,7 @@
 // name. Fixtures come from open_fixtures.py (Pillow, reportlab, python-docx,
 // python-pptx, openpyxl, sqlite3) and ffmpeg.
 import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { eq, has, lacks, ok, match } from './_assert.mjs';
@@ -12,6 +13,7 @@ const out = join(dir, 'open'); execFileSync('mkdir', ['-p', out]);
 execFileSync('python3', ['-I', join(here, 'open_fixtures.py'), out]);
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=size=160x120:rate=10:duration=1', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-f', 'mp4', join(out, 'clip')]);
 const F = (n) => join(out, n);
+writeFileSync(F('broken.json'), '{"a": <img src=x onerror="document.title=1">}');
 const rowsHave = (t, row) => ok(t.rows.some((r) => row.every((c, i) => r[i] === c)), `no row ${JSON.stringify(row)} in ${JSON.stringify(t.rows.slice(0, 8))}`);
 const shownAs = (r, v) => eq(r.stat('Shown as'), v, 'shown as');
 /** Click a file inside an archive view and wait for it to open in the pane at that depth. */
@@ -81,6 +83,11 @@ export default {
     { files: [F('typeface.bin')], check: (r) => { shownAs(r, 'Font preview'); eq(r.node(0).label, 'DejaVu Sans'); rowsHave(r.table(0), ['Family', 'DejaVu Sans']); has(r.node(0).text, 'The quick brown fox'); } },
     { files: [F('store.db')], check: (r) => { shownAs(r, 'Database'); ok(r.table(0).rows.some((x) => x[1] === 'customers' && x[0] === 'table'), `schema ${JSON.stringify(r.table(0).rows)}`); } },
     { files: [F('noise.bin')], check: (r) => { shownAs(r, 'Bytes and readable strings'); has(r.of('note').map((n) => n.text).join(' '), 'compressed or encrypted'); } },
+    // Error messages quote the file; they must stay text, never become elements
+    { files: [F('broken.json')], check: async (r, { page }) => {
+      has(r.note(0).text, 'isn’t valid JSON'); eq(await page.$$eval('#out img, .out-note img', (l) => l.length), 0, 'no <img> made from the error text');
+      ok(await page.$$eval('.out-note', (l) => l.some((n) => n.textContent.includes('<img'))), 'the quoted text is shown as text');
+    } },
     // "Show as" overrides the automatic choice
     { files: [F('photo.dat')], opts: { as: 'hex' }, check: (r) => { shownAs(r, 'Bytes and readable strings'); has(r.text(0), '00000000  89 50 4e 47'); } },
   ],
