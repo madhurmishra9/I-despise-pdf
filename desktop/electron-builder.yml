@@ -61,8 +61,8 @@ linux:
   category: Office
   icon: build/icon.png
   maintainer: Local Toolbox <noreply@github.com>
-  synopsis: Offline toolbox: PDF, images, media, text and developer tools
-  description: 569 tools for PDFs, images, audio and video, text, data and code. Every tool runs on your computer; nothing is uploaded.
+  synopsis: "Offline toolbox: PDF, images, media, text and developer tools"
+  description: "569 tools for PDFs, images, audio and video, text, data and code. Every tool runs on your computer; nothing is uploaded."
 deb:
   artifactName: Local-Toolbox-${version}-linux-${arch}.${ext}
 appImage:
