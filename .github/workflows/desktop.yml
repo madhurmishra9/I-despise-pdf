@@ -10,6 +10,13 @@ on:
 permissions:
   contents: read
 
+# A push to a PR branch starts both a push and a pull_request run. Keep one
+# run per branch (the newest) so duplicate jobs don't queue for the limited
+# macOS runners and get cancelled. main and tags never cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   build:
     name: Desktop (${{ matrix.target }})
