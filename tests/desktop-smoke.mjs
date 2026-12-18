@@ -18,8 +18,20 @@ for (let i = 1; i <= 3; i++) doc.addPage([595, 842]).drawText(`Desktop page ${i}
 const pdf = join(dir, 'd.pdf'); writeFileSync(pdf, await doc.save());
 
 const executablePath = createRequire(join(root, 'desktop', 'package.json'))('electron');
-const app = await electron.launch({ executablePath, cwd: join(root, 'desktop'), args: ['.', '--no-sandbox'], env: { ...process.env } });
-const win = await app.firstWindow();
+// A cold Electron start on a busy CI runner can miss Playwright's default
+// 30 s launch timeout, so allow longer and retry before giving up.
+let app, win;
+for (let attempt = 1; ; attempt++) {
+  try {
+    app = await electron.launch({ executablePath, cwd: join(root, 'desktop'), args: ['.', '--no-sandbox'], env: { ...process.env }, timeout: 90_000 });
+    win = await app.firstWindow({ timeout: 60_000 });
+    break;
+  } catch (e) {
+    await app?.close().catch(() => {}); app = undefined;
+    if (attempt >= 3) throw e;
+    console.log(`Electron did not start (attempt ${attempt}): ${String(e.message || e).split('\n')[0]}; retrying`);
+  }
+}
 const errors = [];
 win.on('pageerror', (e) => errors.push(String(e)));
 const results = [];

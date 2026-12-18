@@ -24,6 +24,7 @@ jobs:
           - os: ubuntu-latest
             target: linux
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     env:
       # Code signing is optional: without these secrets the installers are
       # built unsigned (Windows SmartScreen / macOS Gatekeeper will warn).
