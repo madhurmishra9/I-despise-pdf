@@ -143,6 +143,8 @@ export default {
   'html-minifier': [
     { sample: true, check: (r) => eq(r.text(), '<div class="card"><h1> Hello </h1><pre>  keep   this  </pre><style>a{color:#f00}</style></div>') },
     { opts: { attrs: true }, check: (r) => has(r.text(), '<div class=card>') },
+    // Comments are removed until none is left, so none can be pieced together from what remains.
+    { text: '<p>a</p><!<!-- x -->-- y --><p>b</p><!--[if IE]><i>ie</i><![endif]--><!-- open', check: (r) => eq(r.text(), '<p>a</p><p>b</p><!--[if IE]><i>ie</i><![endif]-->') },
   ],
   'css-formatter': { sample: true, check: (r) => eq(r.text(), '.card {\n  display: flex;\n  gap: 8px;\n  padding: 12px 16px\n}\n\n.card:hover,\n.card:focus {\n  color: #ff0000\n}\n\n@media (max-width:600px) {\n  .card {\n    display: block\n  }\n}\n') },
   'css-minifier': { sample: true, check: (r) => eq(r.text(), '.card{margin:0 auto;color:#f00;padding:12px 16px}.card:hover{color:#333}') },
@@ -291,6 +293,10 @@ export default {
     { opts: { lang: 'fetch' }, text: `curl "https://e.com/form" -u admin:pw --data-urlencode "msg=a b&c" -H $'X-Note: it\\'s'`, check: (r) => { const m = rowsOf(r.table()); eq(m.Method, 'POST'); eq(m.Body, 'msg=a%20b%26c'); eq(m['Header: X-Note'], "it's"); has(r.text(), `"Authorization": "Basic ${Buffer.from('admin:pw').toString('base64')}"`); compiles(r.text(), 'fetch'); } },
     { text: `curl -G https://e.com/s -d q=1 -d page=2`, check: (r) => { const m = rowsOf(r.table()); eq(m.Method, 'GET'); eq(m.URL, 'https://e.com/s?q=1&page=2'); } },
     { text: 'wget https://e.com', error: /starts with curl/ },
+    // Values are written as inert literals: no </script> break-out, no PHP interpolation, and Python keeps the text inside strings.
+    { text: `curl 'https://e.com/$HOME' -H 'X-Note: </script><b>' -H 'Content-Type: application/json' -d '{"note":"true story, null","ok":true,"n":null}'`, check: (r) => { const t = r.text(); compiles(t, 'fetch'); lacks(t, '</script>'); has(t, '"X-Note": "\\u003c/script\\u003e\\u003cb\\u003e"'); } },
+    { opts: { lang: 'php' }, text: `curl 'https://e.com/$HOME' -H "X-It: it's \\\\ ok"`, check: (r) => { has(r.text(), "curl_init('https://e.com/$HOME');"); has(r.text(), "'X-It: it\\'s \\\\ ok',"); } },
+    { opts: { lang: 'python' }, text: `curl https://e.com -H 'Content-Type: application/json' -d '{"note":"true story, null","ok":true,"n":null,"x":[false,1.5]}'`, check: (r) => has(r.text(), 'json={"note":"true story, null","ok":True,"n":None,"x":[False,1.5]}') },
   ],
   'curl-generator': [
     { check: (r) => eq(r.text(), `curl 'https://api.example.com/v1/items' \\\n  -H 'Accept: application/json' \\\n  -H 'Authorization: Bearer TOKEN' \\\n  -L`) },

@@ -316,9 +316,31 @@ function minifySQL(s: string) {
 export function minifyCSS(s: string) {
   return s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,>~+])\s*/g, '$1').replace(/;}/g, '}').replace(/(^|[ :,(])0(?:px|em|rem|%)/g, '$10').replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/gi, '#$1$2$3').trim();
 }
+/** One left-to-right pass: drop each comment; an unclosed one runs to the end, as in a browser. IE conditional comments (<!--[if …]>) are kept. */
+function stripCommentsOnce(s: string): string {
+  let r = ''; let i = 0;
+  for (;;) {
+    const at = s.indexOf('<!--', i);
+    if (at === -1) return r + s.slice(i);
+    const end = s.indexOf('-->', at + 4);
+    if (s.startsWith('<!--[if', at)) { const stop = end === -1 ? s.length : end + 3; r += s.slice(i, stop); i = stop; continue; }
+    r += s.slice(i, at);
+    if (end === -1) return r;
+    i = end + 3;
+  }
+}
+/**
+ * Remove HTML comments, repeating until nothing changes, so no comment can be
+ * pieced back together from what's left ("<!<!-- x -->-- y -->" leaves
+ * "<!-- y -->" after one pass, and nothing after two).
+ */
+export function stripComments(s: string): string {
+  for (let prev = ''; prev !== s;) { prev = s; s = stripCommentsOnce(s); }
+  return s;
+}
 export function minifyHTML(s: string, o: { comments: boolean; attrs: boolean }) {
   const keep: string[] = [];
-  let r = o.comments ? s.replace(/<!--(?!\[if)[\s\S]*?-->/g, '') : s;
+  let r = o.comments ? stripComments(s) : s;
   // Park blocks whose whitespace matters behind tag-shaped placeholders.
   r = r.replace(/<(pre|textarea|script|style)\b[\s\S]*?<\/\1>/gi, (m) => { keep.push(m); return `<\u0000${keep.length - 1}>`; });
   r = r.replace(/\s+/g, ' ').replace(/>\s+</g, '><').replace(/\s+>/g, '>');
