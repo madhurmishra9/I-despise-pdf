@@ -1,6 +1,6 @@
-// Generates every icon/splash asset (Android, iOS sources, desktop, stores) for I-despise-pdf from one vector design.
+// Generates every icon/splash asset (Android, iOS sources, desktop, stores) for Local Toolbox from one vector design.
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Usage: node scripts/generate-icons.mjs   (needs Playwright + Chromium)
@@ -8,29 +8,31 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(REPO, 'assets', 'icon');
 
-// ---- "PDF" lettering as outlines (Inter Display Black, OFL) ----
-const [meta, d] = readFileSync(join(OUT, 'pdf-lettering.txt'), 'utf8').split('\n');
-const [tw, cap] = meta.split(' ').map(Number);
-const INK = '#2B1A1F', RED = '#F0392B';
-
-// ---- Design (1024 grid). Page bbox: x 292..732, y 140..884 ----
-const tagW = 236, tagH = 92, tagY = 742;
-const k = 48 / cap;                                  // cap height 48px
-const pdfText = `<path transform="translate(${512 - (tw * k) / 2} ${tagY + tagH / 2 + 24}) scale(${k})" d="${d}" fill="#fff"/>`;
-const PAGE = 'M352 140h276l168 168v516a60 60 0 0 1-60 60H352a60 60 0 0 1-60-60V200a60 60 0 0 1 60-60z';
-const FOLD = 'M628 140v112a56 56 0 0 0 56 56h112z';
-const FACE = (c) => `
-  <path d="M388 452l100 38M636 452l-100 38" stroke="${c}" stroke-width="36" stroke-linecap="round"/>
-  <circle cx="440" cy="548" r="31" fill="${c}"/><circle cx="584" cy="548" r="31" fill="${c}"/>
-  <path d="M428 676q84-62 168 0" fill="none" stroke="${c}" stroke-width="36" stroke-linecap="round"/>`;
-const TAG = `<rect x="${512 - tagW / 2}" y="${tagY}" width="${tagW}" height="${tagH}" rx="24" fill="${RED}"/>${pdfText}`;
+// ---- Design (1024 grid): an open toolbox with a wrench and a screwdriver. ----
+const RED = '#E5322D';
+// Tools stand behind the box, so only their tops show above the lid.
+const WRENCH = '<g transform="rotate(-18 400 420)"><g mask="url(#notch)"><rect x="372" y="250" width="56" height="240" rx="28"/>'
+  + '<circle cx="400" cy="220" r="92"/></g></g>';
+const DRIVER = '<g transform="rotate(16 632 420)"><rect x="618" y="290" width="28" height="200" rx="10"/>'
+  + '<rect x="586" y="150" width="92" height="170" rx="40"/></g>';
+const BODY = '<rect x="212" y="392" width="600" height="400" rx="84"/>';
+const SEAM = '<rect x="212" y="528" width="600" height="22"/>';            // gap between lid and base
+const LATCH = '<rect x="452" y="492" width="120" height="94" rx="26"/>';  // spans the seam
+const GLYPH = (fill, tools, cut, latch) => `
+  <g fill="${tools}">${WRENCH}${DRIVER}</g>
+  <g fill="${fill}">${BODY}</g><g fill="${cut}">${SEAM}</g><g fill="${latch}">${LATCH}</g>`;
 const DEFS = `<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7A45"/><stop offset=".55" stop-color="#F0392B"/><stop offset="1" stop-color="#C21D3A"/></linearGradient>
-  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#5a0a14" flood-opacity=".35"/></filter>
-  <mask id="mono"><path d="${PAGE}" fill="#fff"/><path d="${FOLD}" fill="#000" fill-opacity=".45"/>${FACE('#000')}<rect x="${512 - tagW / 2}" y="${tagY}" width="${tagW}" height="${tagH}" rx="24" fill="#000"/>${pdfText}</mask>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B4A"/><stop offset=".5" stop-color="${RED}"/><stop offset="1" stop-color="#A3123A"/></linearGradient>
+  <radialGradient id="glow" cx=".28" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FFE9E4"/></linearGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#4a0712" flood-opacity=".38"/></filter>
+  <mask id="notch" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><rect x="372" y="90" width="56" height="112" rx="10" fill="#000"/></mask>
+  <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><g fill="#000">${SEAM}</g></mask>
+  <mask id="mono" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><g mask="url(#cut)">${GLYPH('#fff', '#fff', '#000', '#000')}</g></mask>
 </defs>`;
-const BG = `<rect width="1024" height="1024" fill="url(#bg)"/>`;
-const ART = `<g filter="url(#sh)"><path d="${PAGE}" fill="#fff"/><path d="${FOLD}" fill="#FFD0C7"/>${FACE(INK)}${TAG}</g>`;
+const BG = `<rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#glow)"/>`;
+// The seam is a real gap (masked), so the background shows through it at every size.
+const ART = `<g filter="url(#sh)"><g mask="url(#cut)">${GLYPH('url(#lid)', '#FFD2C8', '#000', RED)}</g></g>`;
 const svg = (body, size = 1024, vb = '0 0 1024 1024') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${size}" height="${size}">${DEFS}${body}</svg>`;
 // Content scaled about the centre (for adaptive-icon safe zone, mac margins).
 const scaled = (s, body) => `<g transform="translate(512 512) scale(${s}) translate(-512 -512)">${body}</g>`;
@@ -70,24 +72,40 @@ for (const [dn, f] of Object.entries(dens)) {
   if (dn !== 'ldpi') await png(icons.adaptiveMono, join(dir, 'ic_launcher_monochrome.png'), 108 * f);
 }
 // Sources for iOS icon + splash generation, stores, desktop
-await png(icons.full, join(REPO, 'assets/icon-only.png'), 1024, '#F0392B');
+await png(icons.full, join(REPO, 'assets/icon-only.png'), 1024, RED);
 await png(icons.adaptiveFg, join(REPO, 'assets/icon-foreground.png'), 1024);
 await png(icons.adaptiveBg, join(REPO, 'assets/icon-background.png'), 1024);
-await png(icons.full, join(REPO, 'assets/store-icon-512.png'), 512, '#F0392B');
+await png(icons.full, join(REPO, 'assets/store-icon-512.png'), 512, RED);
 await png(icons.desktop, join(REPO, 'desktop/build/icon.png'), 1024);
 for (const [name, bgc] of [['splash.png', '#ffffff'], ['splash-dark.png', '#0f1115']]) {
   await page.setViewportSize({ width: 2732, height: 2732 });
   await page.setContent(`<body style="margin:0;width:2732px;height:2732px;display:grid;place-items:center;background:${bgc}">${icons.legacySquare.replace(/width="1024" height="1024"/, 'width="640" height="640"')}</body>`);
   await page.screenshot({ path: join(REPO, 'assets', name) });
 }
+// Native splash screens: every existing file is redrawn at its own size, with
+// the icon scaled the way a 2732px square splash is cropped to cover it.
+const pngSize = (f) => { const b = readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+async function splash(file, dark) {
+  const [w, h] = pngSize(file); const icon = Math.round((640 * Math.max(w, h)) / 2732);
+  await page.setViewportSize({ width: w, height: h });
+  await page.setContent(`<body style="margin:0;width:${w}px;height:${h}px;display:grid;place-items:center;background:${dark ? '#0f1115' : '#ffffff'}">${icons.legacySquare.replace(/width="1024" height="1024"/, `width="${icon}" height="${icon}"`)}</body>`);
+  await page.screenshot({ path: file });
+}
+for (const dir of readdirSync(res).filter((d) => /^drawable/.test(d))) {
+  for (const f of readdirSync(join(res, dir)).filter((x) => x === 'splash.png')) await splash(join(res, dir, f), /night/.test(dir));
+}
+const iosSplash = join(REPO, 'ios/App/App/Assets.xcassets/Splash.imageset');
+for (const f of readdirSync(iosSplash).filter((x) => x.endsWith('.png'))) copyFileSync(join(REPO, 'assets', /-dark\.png$/.test(f) ? 'splash-dark.png' : 'splash.png'), join(iosSplash, f));
+// iOS app icon: 1024px, no transparency
+await png(icons.full, join(REPO, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png'), 1024, RED);
 // Google Play feature graphic (1024x500)
 await page.setViewportSize({ width: 1024, height: 500 });
 await page.setContent(`<body style="margin:0;width:1024px;height:500px;display:flex;align-items:center;gap:56px;padding:0 72px;box-sizing:border-box;
-  background:linear-gradient(135deg,#FF7A45,#F0392B 55%,#C21D3A);font-family:'Inter Display','Inter',sans-serif;color:#fff">
+  background:linear-gradient(135deg,#FF6B4A,#E5322D 50%,#A3123A);font-family:'Inter Display','Inter',sans-serif;color:#fff">
   ${svg(scaled(1.15, ART), 300)}
-  <div><div style="font-weight:900;font-size:64px;letter-spacing:-2px;line-height:1">I-despise-pdf</div>
-  <div style="font-weight:600;font-size:30px;margin-top:18px;opacity:.95">Every PDF tool. 100% offline.</div>
-  <div style="font-weight:500;font-size:22px;margin-top:10px;opacity:.85">Merge · Split · Compress · Sign · OCR · and more</div></div></body>`);
+  <div><div style="font-weight:900;font-size:64px;letter-spacing:-2px;line-height:1">Local Toolbox</div>
+  <div style="font-weight:600;font-size:30px;margin-top:18px;opacity:.95">568 tools. 100% offline.</div>
+  <div style="font-weight:500;font-size:22px;margin-top:10px;opacity:.85">PDF · Images · Video · Text · Code · and more</div></div></body>`);
 await page.screenshot({ path: join(REPO, 'assets/play-feature-graphic.png') });
 await b.close();
 console.log('generated');
