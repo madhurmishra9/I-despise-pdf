@@ -36,6 +36,8 @@ import { FILE_TOOLS } from './live/files';
 import { MEDIA_AUDIO } from './live/media-audio';
 import { MEDIA_VIDEO } from './live/media-video';
 import { MEDIA_WIDGETS } from './live/media-rec';
+import { PDF_VIEW } from './live/pdf-view';
+import { PDF_MORE } from './live/pdf-more';
 
 export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
@@ -51,6 +53,7 @@ export const TOOLS: AnyTool[] = [
   redact, autoRedact, privacyScan, redactionCheck, fingerprint,
   // Convert
   pdfToExcel, pdfToHtml, pdfToEpub, pdfToTiff, extractImages, txtToPdf, mdToPdf, csvToPdf, epubToPdf,
+  ...PDF_VIEW, ...PDF_MORE,
   ...TEXT_TOOLS,
   ...DEV_CODE, ...DEV_ENCODE, ...DEV_WEB, ...DEV_NET, ...DEV_PLAY,
   ...DATA_TOOLS,

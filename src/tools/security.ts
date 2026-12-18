@@ -1,6 +1,6 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { baseName, pdfOut } from '../lib/files';
-import { loadPdf, UserError } from './common';
+import { loadPdf, saveCompact, UserError } from './common';
 import { I } from './icons';
 import type { Tool } from './types';
 
@@ -52,7 +52,7 @@ export const unlock: Tool = {
     const wasLocked = (await PDFDocument.load(await files[0].bytes(), { ignoreEncryption: true }).catch(() => null))?.isEncrypted ?? true;
     const doc = await loadPdf(files[0], { password: opts.pw ?? '' });
     return [{
-      ...pdfOut(`${baseName(files[0].name)}_unlocked`, await doc.save({ useObjectStreams: true })),
+      ...pdfOut(`${baseName(files[0].name)}_unlocked`, await saveCompact(doc)),
       note: wasLocked ? 'Password and restrictions removed.' : 'This PDF was not password-protected.',
     }];
   },

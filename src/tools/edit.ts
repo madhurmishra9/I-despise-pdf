@@ -1,7 +1,7 @@
 import { PDFName, degrees } from '@cantoo/pdf-lib';
 import { baseName, pdfOut } from '../lib/files';
 import { selectPages } from '../lib/ranges';
-import { encodable, helvetica, hexToRgb, loadPdf, pageFrame, rotateVec, savePdf, UserError } from './common';
+import { encodable, helvetica, hexToRgb, loadPdf, pageFrame, rotateVec, saveCompact, savePdf, UserError } from './common';
 import { I } from './icons';
 import { PAGE_MODES } from './organize';
 import type { Tool } from './types';
@@ -115,7 +115,7 @@ export const metadata: Tool = {
       if (info) doc.context.delete(info as any);
       doc.context.trailerInfo.Info = undefined;
       doc.catalog.delete(PDFName.of('Metadata'));
-      return [pdfOut(`${baseName(files[0].name)}_clean`, await doc.save({ useObjectStreams: true, updateFieldAppearances: false }))];
+      return [pdfOut(`${baseName(files[0].name)}_clean`, await saveCompact(doc, { updateFieldAppearances: false }))];
     }
     doc.setTitle(opts.title);
     doc.setAuthor(opts.author);

@@ -30,7 +30,18 @@ export async function loadPdf(f: InputFile | Uint8Array, opts: { password?: stri
 export async function savePdf(doc: PDFDocument): Promise<Uint8Array> {
   doc.setProducer('I-despise-pdf (offline)');
   doc.setModificationDate(new Date());
-  return doc.save({ useObjectStreams: true });
+  return saveCompact(doc);
+}
+
+/** Save with object streams (smaller files), except where the file claims
+ *  PDF/A-1, which forbids them: those keep a classic cross-reference table. */
+export async function saveCompact(doc: PDFDocument, opts: { updateFieldAppearances?: boolean } = {}): Promise<Uint8Array> {
+  try {
+    return await doc.save({ ...opts, useObjectStreams: true });
+  } catch (e) {
+    if (e instanceof Error && /PDF\/A-1/.test(e.message)) return doc.save({ ...opts, useObjectStreams: false });
+    throw e;
+  }
 }
 
 export function hexToRgb(hex: string): RGB {
