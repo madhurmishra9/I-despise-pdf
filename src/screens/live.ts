@@ -226,9 +226,20 @@ export function renderLive(root: HTMLElement, tool: LiveTool): () => void {
   picker.addEventListener('change', () => { if (picker.files) addFiles(picker.files); picker.value = ''; });
 
   // ---------- fields ----------
+  const visibleKeys = () => (tool.fields ?? []).filter((f) => !f.showIf || f.showIf(opts)).map((f) => f.key).join();
   const drawFields = () => {
     const visible = (tool.fields ?? []).filter((f) => !f.showIf || f.showIf(opts));
-    fieldsEl.replaceChildren(...visible.map((f) => renderField(f, opts, (relayout) => { if (relayout) drawFields(); schedule(); })));
+    const shown = visibleKeys();
+    fieldsEl.replaceChildren(...visible.map((f) => renderField(f, opts, (relayout) => {
+      // Typing in a field can reveal others (e.g. an HMAC key shows the hash choice): redraw, keeping focus.
+      if (relayout || visibleKeys() !== shown) {
+        const a = document.activeElement as HTMLInputElement | null; const id = a?.id; const sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
+        drawFields();
+        const b = id ? (document.getElementById(id) as HTMLInputElement | null) : null;
+        if (b && b !== a) { b.focus(); if (sel && sel[0] != null) try { b.setSelectionRange(sel[0], sel[1]); } catch { /* not a text field */ } }
+      }
+      schedule();
+    })));
   };
 
   const actionBtn = tool.action ? h('button', { class: 'btn primary block', id: 'run', onclick: () => run() }, tool.action) : null;

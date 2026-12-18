@@ -14,6 +14,11 @@ import { sign } from './sign';
 import { bates, headerFooter, invert } from './stamp';
 import type { AnyTool } from './types';
 import { TEXT_TOOLS } from './live/text';
+import { DEV_ENCODE } from './live/dev-encode';
+import { DEV_CODE } from './live/dev-code';
+import { DEV_WEB } from './live/dev-web';
+import { DEV_NET } from './live/dev-net';
+import { DEV_PLAY } from './live/dev-play';
 
 export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
@@ -30,6 +35,7 @@ export const TOOLS: AnyTool[] = [
   // Convert
   pdfToExcel, pdfToHtml, pdfToEpub, pdfToTiff, extractImages, txtToPdf, mdToPdf, csvToPdf, epubToPdf,
   ...TEXT_TOOLS,
+  ...DEV_CODE, ...DEV_ENCODE, ...DEV_WEB, ...DEV_NET, ...DEV_PLAY,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

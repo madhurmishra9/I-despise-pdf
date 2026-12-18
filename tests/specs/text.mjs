@@ -1,7 +1,5 @@
 // Text tools: each spec feeds real input and checks the exact output.
-const eq = (a, b, what = 'value') => { if (a !== b) throw new Error(`${what}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`); };
-const has = (s, part, what = 'output') => { if (!String(s).includes(part)) throw new Error(`${what} lacks ${JSON.stringify(part)}: ${JSON.stringify(String(s).slice(0, 300))}`); };
-const lacks = (s, part, what = 'output') => { if (String(s).includes(part)) throw new Error(`${what} still has ${JSON.stringify(part)}`); };
+import { eq, has, lacks } from './_assert.mjs';
 
 const caseSpec = (input, want) => ({ text: input, check: (r) => { eq(r.text(), want); return r.text(); } });
 
