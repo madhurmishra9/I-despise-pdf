@@ -6,22 +6,12 @@ import { rememberTool, settings } from '../lib/settings';
 import { UserError } from '../tools/common';
 import { I } from '../tools/icons';
 import { TOOLS } from '../tools';
-import type { CustomPanel, Field, InputKind, Tool } from '../tools/types';
+import { INPUTS } from '../lib/inputs';
+import { isFileTool, type CustomPanel, type Tool } from '../tools/types';
+import { renderField } from '../ui/fields';
 
 /** Result of the previous tool, handed to the next one ("Continue with…"). */
 let carry: InputFile[] | null = null;
-
-interface InputSpec { accept: string; ok: (f: File) => boolean; one: string; many: string; add: string }
-
-const INPUTS: Record<InputKind, InputSpec> = {
-  pdf: { accept: 'application/pdf,.pdf', ok: (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name), one: 'PDF file', many: 'PDF files', add: 'Add PDFs' },
-  image: { accept: 'image/*,.heic,.heif', ok: (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(f.name), one: 'image', many: 'images', add: 'Add images' },
-  text: { accept: 'text/plain,.txt,.text,.log', ok: (f) => f.type === 'text/plain' || /\.(txt|text|log)$/i.test(f.name), one: 'text file', many: 'text files', add: 'Add text files' },
-  markdown: { accept: 'text/markdown,text/plain,.md,.markdown,.txt', ok: (f) => /markdown/.test(f.type) || /\.(md|markdown|txt)$/i.test(f.name), one: 'Markdown file', many: 'Markdown files', add: 'Add Markdown files' },
-  csv: { accept: 'text/csv,text/tab-separated-values,.csv,.tsv', ok: (f) => /csv|tab-separated/.test(f.type) || /\.(csv|tsv)$/i.test(f.name), one: 'CSV file', many: 'CSV files', add: 'Add CSV files' },
-  epub: { accept: 'application/epub+zip,.epub', ok: (f) => f.type === 'application/epub+zip' || /\.epub$/i.test(f.name), one: 'EPUB book', many: 'EPUB books', add: 'Add books' },
-  any: { accept: '', ok: () => true, one: 'file', many: 'files', add: 'Add files' },
-};
 
 const isAccepted = (t: Tool, f: File) => INPUTS[t.input].ok(f);
 
@@ -213,7 +203,7 @@ export function renderTool(root: HTMLElement, tool: Tool): () => void {
     const doShare = async (o: Output) => { try { await shareOutput(o); unsaved = false; } catch (e) { if (!/cancel/i.test(String((e as any)?.message))) toast(errMsg(e), 'error'); } };
 
     const pdfResults = outputs.filter((o) => o.mime === 'application/pdf');
-    const nextTools = TOOLS.filter((t) => t.input === 'pdf' && t.id !== tool.id);
+    const nextTools = TOOLS.filter(isFileTool).filter((t) => t.input === 'pdf' && t.id !== tool.id);
     const next = pdfResults.length ? h('details', { class: 'card next' },
       h('summary', null, 'Continue with another tool', icon(I.back, 18)),
       h('div', { class: 'chip-row wrap' }, ...nextTools.map((t) => h('a', { class: 'chip', href: `#/tool/${t.id}`, onclick: () => {
@@ -276,50 +266,3 @@ async function loadFileThumb(f: InputFile, kind: 'pdf' | 'image', host: HTMLElem
   } catch { /* keep generic icon (e.g. locked PDFs) */ }
 }
 
-function renderField(f: Field, opts: Record<string, any>, changed: (relayout: boolean) => void): HTMLElement {
-  const id = `fld-${f.key}`;
-  const affectsLayout = true;
-  const wrap = (control: HTMLElement, inline = false) => h('div', { class: 'field' + (inline ? ' inline' : '') },
-    h('label', { for: id, class: 'field-label' }, f.label), control, f.help ? h('p', { class: 'muted small' }, f.help) : null);
-  switch (f.type) {
-    case 'segmented': {
-      const seg = h('div', { class: 'segmented', role: 'radiogroup', id, 'aria-label': f.label }, ...f.options.map(([v, l]) =>
-        h('button', { type: 'button', role: 'radio', 'aria-checked': String(opts[f.key] === v), class: opts[f.key] === v ? 'on' : '', onclick: () => { opts[f.key] = v; changed(affectsLayout); } }, l)));
-      return h('div', { class: 'field' }, h('span', { class: 'field-label' }, f.label), seg, f.help ? h('p', { class: 'muted small' }, f.help) : null);
-    }
-    case 'select': {
-      const s = h('select', { id, class: 'input', onchange: (e: Event) => { opts[f.key] = (e.target as HTMLSelectElement).value; changed(affectsLayout); } },
-        ...f.options.map(([v, l]) => h('option', { value: v, selected: opts[f.key] === v }, l)));
-      return wrap(s);
-    }
-    case 'text': case 'password': {
-      const i = h('input', { id, class: 'input', type: f.type, value: opts[f.key] ?? '', placeholder: f.placeholder ?? '', autocomplete: f.type === 'password' ? 'new-password' : 'off', autocapitalize: 'off', spellcheck: false,
-        oninput: (e: Event) => { opts[f.key] = (e.target as HTMLInputElement).value; changed(false); } });
-      return wrap(i);
-    }
-    case 'textarea': {
-      const t = h('textarea', { id, class: 'input', rows: 3, placeholder: f.placeholder ?? '', oninput: (e: Event) => { opts[f.key] = (e.target as HTMLTextAreaElement).value; changed(false); } });
-      t.value = opts[f.key] ?? '';
-      return wrap(t);
-    }
-    case 'number': {
-      const i = h('input', { id, class: 'input', type: 'number', inputmode: 'numeric', value: String(opts[f.key]), min: f.min, max: f.max, step: f.step ?? 1,
-        oninput: (e: Event) => { const v = parseFloat((e.target as HTMLInputElement).value); opts[f.key] = Number.isFinite(v) ? v : f.default; changed(false); } });
-      return wrap(f.suffix ? h('div', { class: 'with-suffix' }, i, h('span', null, f.suffix)) : i);
-    }
-    case 'range': {
-      const out = h('output', { class: 'range-val' }, f.format ? f.format(opts[f.key]) : String(opts[f.key]));
-      const r = h('input', { id, type: 'range', class: 'range', min: f.min, max: f.max, step: f.step ?? 1, value: String(opts[f.key]),
-        oninput: (e: Event) => { const v = parseFloat((e.target as HTMLInputElement).value); opts[f.key] = v; out.textContent = f.format ? f.format(v) : String(v); } });
-      return h('div', { class: 'field' }, h('div', { class: 'row between' }, h('label', { for: id, class: 'field-label' }, f.label), out), r);
-    }
-    case 'checkbox': {
-      const c = h('input', { id, type: 'checkbox', checked: !!opts[f.key], onchange: (e: Event) => { opts[f.key] = (e.target as HTMLInputElement).checked; changed(affectsLayout); } });
-      return h('label', { class: 'check-row', for: id }, c, h('span', null, f.label));
-    }
-    case 'color': {
-      const c = h('input', { id, type: 'color', class: 'color', value: opts[f.key], oninput: (e: Event) => { opts[f.key] = (e.target as HTMLInputElement).value; } });
-      return wrap(c, true);
-    }
-  }
-}

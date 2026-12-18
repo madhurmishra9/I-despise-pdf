@@ -10,7 +10,8 @@
     "dev": "node scripts/copy-assets.mjs && vite",
     "build": "node scripts/copy-assets.mjs && tsc && vite build",
     "preview": "vite preview",
-    "test": "node tests/e2e.mjs",
+    "test": "node tests/e2e.mjs && node tests/tools.mjs",
+    "test:tools": "node tests/tools.mjs",
     "sync": "npm run build && cap sync",
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios"
@@ -21,14 +22,20 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/share": "^9.0.2",
     "@tesseract.js-data/eng": "^1.0.0",
+    "diff": "^8.0.4",
+    "dompurify": "^3.5.1",
     "fflate": "^0.8.3",
+    "katex": "^0.16.47",
+    "marked": "^16.4.2",
     "pdfjs-dist": "^6.5.438",
-    "tesseract.js": "^7.0.0"
+    "tesseract.js": "^7.0.0",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/cli": "^9.0.0",
     "@capacitor/ios": "^9.0.0",
+    "@types/turndown": "^5.0.6",
     "typescript": "^5.9.3",
     "vite": "^8.4.1"
   },

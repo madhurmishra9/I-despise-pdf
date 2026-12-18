@@ -12,9 +12,10 @@ import { autoRedact, fingerprint, privacyScan, redact, redactionCheck } from './
 import { protect, unlock } from './security';
 import { sign } from './sign';
 import { bates, headerFooter, invert } from './stamp';
-import type { Tool } from './types';
+import type { AnyTool } from './types';
+import { TEXT_TOOLS } from './live/text';
 
-export const TOOLS: Tool[] = [
+export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
   rotate, remove, extract, watermark, pageNumbers, protect, unlock,
   pdfToText, grayscale, crop, metadata, flatten, repair,
@@ -28,6 +29,7 @@ export const TOOLS: Tool[] = [
   redact, autoRedact, privacyScan, redactionCheck, fingerprint,
   // Convert
   pdfToExcel, pdfToHtml, pdfToEpub, pdfToTiff, extractImages, txtToPdf, mdToPdf, csvToPdf, epubToPdf,
+  ...TEXT_TOOLS,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

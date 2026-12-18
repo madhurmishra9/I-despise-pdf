@@ -337,9 +337,67 @@ details.next[open] summary { margin-bottom: 12px; }
 .ed-textarea { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; outline: 1.5px dashed var(--brand); outline-offset: 2px; background: color-mix(in srgb, #fff 70%, transparent); resize: none; overflow: hidden; white-space: pre; min-width: 24px; }
 .ed-hint { margin: 0; min-height: 2.6em; }
 
+/* ---------- Home sections ---------- */
+.chip.sm { padding: 4px 12px; min-height: 32px; font-size: .8125rem; }
+.chip-row.sub { margin-top: -8px; }
+.home-section { margin: 0 0 24px; }
+.section-head { margin: 0 0 8px; }
+.home-section-title { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 1rem; font-weight: 600; }
+.home-section-title .count { font-size: .75rem; font-weight: 400; }
+
+/* ---------- Live tools ---------- */
+.tool-intro { margin: 0; font-size: .9375rem; }
+.in-text { min-height: 120px; resize: vertical; line-height: 1.5; font-size: .9375rem; }
+.input.mono, .out-text.mono, .mono-input { font-family: var(--mono); font-size: .8125rem; }
+.in-tools, .out-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.two-up { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.two-up .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@media (min-width: 760px) { .two-up { grid-template-columns: 1fr 1fr; } }
+.dropzone.compact { padding: 24px 16px; margin: 0; gap: 8px; }
+.out-card { gap: 16px; }
+.out { display: flex; flex-direction: column; gap: 16px; }
+.out-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.out-label { margin: 0; font-size: .8125rem; font-weight: 600; color: var(--text-2); }
+.out-text { resize: vertical; line-height: 1.5; min-height: 44px; white-space: pre-wrap; word-break: break-word; }
+.out-text.nowrap { white-space: pre; overflow-x: auto; word-break: normal; }
+.out-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.out-stats dt { display: none; }
+.out-stats dd { flex: 1 1 140px; display: flex; flex-direction: column-reverse; gap: 2px; padding: 8px 12px; border-radius: var(--r-ctl); background: var(--surface-2); font-family: var(--mono); font-size: 1rem; font-weight: 600; word-break: break-word; }
+.out-stats dd::after { content: attr(data-k); font-family: var(--font); font-size: .75rem; font-weight: 400; color: var(--text-2); }
+.table-wrap { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: var(--r-ctl); }
+.out-table { border-collapse: collapse; width: 100%; font-size: .8125rem; }
+.out-table th, .out-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+.out-table th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; }
+.out-table td { font-family: var(--mono); }
+.out-img { max-width: 100%; max-height: 60vh; width: auto; align-self: flex-start; border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--line); }
+.checker { background-color: #fff; background-image: linear-gradient(45deg, #e5e5e5 25%, transparent 25%), linear-gradient(-45deg, #e5e5e5 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e5e5 75%), linear-gradient(-45deg, transparent 75%, #e5e5e5 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+.out-html { overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 12px 16px; background: var(--surface); }
+.out-html pre { overflow-x: auto; background: var(--surface-2); padding: 8px 12px; border-radius: var(--r-sm); }
+.out-html table { border-collapse: collapse; }
+.out-html td, .out-html th { border: 1px solid var(--line); padding: 4px 8px; }
+.out-html img { max-width: 100%; }
+.out-note.error { color: var(--danger); }
+.out-note.error svg { color: var(--danger); }
+.out-note.ok svg { color: var(--ok); }
+.widget { gap: 16px; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.color-chip { display: flex; flex-direction: column; gap: 4px; align-items: stretch; width: 96px; font-family: var(--mono); font-size: .75rem; border: 0; background: none; padding: 0; color: var(--text); text-align: left; cursor: pointer; }
+.color-chip .sw { height: 56px; border-radius: var(--r-ctl); box-shadow: inset 0 0 0 1px var(--line); }
+.preview-box { min-height: 160px; border-radius: var(--r-card); border: 1px solid var(--line); display: grid; place-items: center; padding: 24px; overflow: hidden; background: var(--surface-2); }
+.big-num { font-family: var(--mono); font-size: clamp(2.5rem, 12vw, 4.5rem); font-weight: 600; text-align: center; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 8px 0; }
+
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .01ms !important; transition: none !important; scroll-behavior: auto !important; }
 :root[data-theme="dark"] .ed-colors .swatch[data-color="#111827"] { box-shadow: 0 0 0 1px var(--muted); }
+
+/* diffs & maths */
+.diff-view { margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); font-family: var(--mono); font-size: .8125rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 60vh; overflow: auto; }
+.diff-view ins { background: color-mix(in srgb, #1a7f37 18%, transparent); color: inherit; text-decoration: none; }
+.diff-view del { background: color-mix(in srgb, var(--brand) 18%, transparent); color: inherit; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--brand) 60%, transparent); }
+.diff-view.lines ins, .diff-view.lines del { display: block; }
+.latex-out { border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 12px 16px; background: var(--surface); overflow-x: auto; line-height: 1.6; }
+.latex-out p { margin: 0 0 .75em; white-space: pre-wrap; }
+.latex-error { color: var(--brand-ink); font-family: var(--mono); font-size: .8125rem; }
