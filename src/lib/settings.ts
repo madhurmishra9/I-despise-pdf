@@ -91,7 +91,14 @@ export function recentTools(): string[] {
   catch { return []; }
 }
 
+/**
+ * Add the open tool to the "Recent" row. Only the tool id is kept, and it's taken
+ * from the page address (#/tool/<id>), never from the tool or anything typed into
+ * it, so nothing a person enters can end up in storage.
+ */
 export function rememberTool(id: string) {
-  const list = [id, ...recentTools().filter((x) => x !== id)].slice(0, 6);
+  const route = /^#\/tool\/([a-z0-9][a-z0-9-]{0,79})$/.exec(location.hash)?.[1];
+  if (!route || route !== id) return;
+  const list = [route, ...recentTools().filter((x) => x !== route)].slice(0, 6);
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch { /* ignore */ }
 }

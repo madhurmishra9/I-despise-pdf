@@ -77,7 +77,19 @@ export function parseCurl(cmd: string): Req {
   return r;
 }
 const q1 = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
-const js = (s: string) => JSON.stringify(s);
+/**
+ * A JSON value written as source code. JSON.stringify alone leaves <, >, U+2028
+ * and U+2029 as they are, so a value like "</script>" could end a <script> block
+ * if the generated code is pasted into a page. Escaping them keeps the literal
+ * valid in JavaScript, Python and Go, and inert inside HTML.
+ */
+const jsv = (v: unknown, indent?: number) => (JSON.stringify(v, null, indent) ?? 'null').replace(/[<>\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+const js = (s: string) => jsv(s);
+/** A Python literal for a parsed JSON value (True / False / None, never touching the text inside strings). */
+const py = (v: unknown): string => v === null ? 'None' : v === true ? 'True' : v === false ? 'False' : typeof v === 'number' ? jsv(v)
+  : typeof v === 'string' ? jsv(v) : Array.isArray(v) ? `[${v.map(py).join(',')}]` : `{${Object.entries(v as object).map(([k, x]) => `${jsv(k)}:${py(x)}`).join(',')}}`;
+/** A PHP single-quoted string: nothing inside it is interpolated ("$x" stays text). */
+const php = (s: string) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const isJson = (s: string) => { try { JSON.parse(s); return /^\s*[[{]/.test(s); } catch { return false; } };
 const authHeader = (r: Req): [string, string][] => (r.user ? [['Authorization', `Basic ${btoa(r.user.includes(':') ? r.user : `${r.user}:`)}`]] : []);
 export function codeFor(r: Req, lang: string): string {
@@ -100,7 +112,7 @@ export function codeFor(r: Req, lang: string): string {
       if (all.length) opt.push(`  headers: {\n${all.map(([k, v]) => `    ${js(k)}: ${js(v)},`).join('\n')}\n  },`);
       let pre = '';
       if (r.form?.length) { pre = `const form = new FormData();\n${r.form.map(([k, v]) => `form.append(${js(k)}, ${js(v.replace(/^@/, ''))});${v.startsWith('@') ? ' // file: attach a File/Blob here' : ''}`).join('\n')}\n\n`; opt.push('  body: form,'); }
-      else if (r.body) opt.push(isJson(r.body) ? `  body: JSON.stringify(${JSON.stringify(JSON.parse(r.body), null, 2).replace(/\n/g, '\n  ')}),` : `  body: ${js(r.body)},`);
+      else if (r.body) opt.push(isJson(r.body) ? `  body: JSON.stringify(${jsv(JSON.parse(r.body), 2).replace(/\n/g, '\n  ')}),` : `  body: ${js(r.body)},`);
       if (r.follow === false) opt.push("  redirect: 'manual',");
       return `${pre}const res = await fetch(${js(r.url)}, {\n${opt.join('\n')}\n});\nif (!res.ok) throw new Error(\`HTTP \${res.status}\`);\nconst data = await res.${/json/i.test(hs.find(([k]) => /^accept$/i.test(k))?.[1] ?? '') || isJson(r.body) ? 'json' : 'text'}();\nconsole.log(data);`;
     }
@@ -109,7 +121,7 @@ export function codeFor(r: Req, lang: string): string {
       if (hs.length) o.push(`  headers: {\n${hs.map(([k, v]) => `    ${js(k)}: ${js(v)},`).join('\n')}\n  },`);
       if (r.user) { const [u, ...p] = r.user.split(':'); o.push(`  auth: { username: ${js(u)}, password: ${js(p.join(':'))} },`); }
       if (r.form?.length) o.push(`  data: (() => { const f = new FormData(); ${r.form.map(([k, v]) => `f.append(${js(k)}, ${js(v)});`).join(' ')} return f; })(),`);
-      else if (r.body) o.push(isJson(r.body) ? `  data: ${JSON.stringify(JSON.parse(r.body), null, 2).replace(/\n/g, '\n  ')},` : `  data: ${js(r.body)},`);
+      else if (r.body) o.push(isJson(r.body) ? `  data: ${jsv(JSON.parse(r.body), 2).replace(/\n/g, '\n  ')},` : `  data: ${js(r.body)},`);
       if (r.follow === false) o.push('  maxRedirects: 0,');
       return `import axios from 'axios';\n\nconst { data } = await axios({\n${o.join('\n')}\n});\nconsole.log(data);`;
     }
@@ -134,12 +146,12 @@ export function codeFor(r: Req, lang: string): string {
       const args = [js(r.url)]; if (hs.length) args.push('headers=headers');
       if (r.user) { const [u, ...p] = r.user.split(':'); args.push(`auth=(${js(u)}, ${js(p.join(':'))})`); }
       if (r.form?.length) args.push(`files={${r.form.map(([k, v]) => (v.startsWith('@') ? `${js(k)}: open(${js(v.slice(1))}, "rb")` : `${js(k)}: (None, ${js(v)})`)).join(', ')}}`);
-      else if (r.body) args.push(isJson(r.body) ? `json=${JSON.stringify(JSON.parse(r.body)).replace(/\btrue\b/g, 'True').replace(/\bfalse\b/g, 'False').replace(/\bnull\b/g, 'None')}` : `data=${js(r.body)}`);
+      else if (r.body) args.push(isJson(r.body) ? `json=${py(JSON.parse(r.body))}` : `data=${js(r.body)}`);
       if (r.insecure) args.push('verify=False');
       lines2.push(`${hs.length ? '\n' : ''}response = requests.${r.method.toLowerCase()}(${args.join(', ')})`, 'response.raise_for_status()', 'print(response.text)');
       return lines2.join('\n');
     }
-    case 'php': return `<?php\n$ch = curl_init(${js(r.url)});\ncurl_setopt($ch, CURLOPT_CUSTOMREQUEST, ${js(r.method)});\ncurl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\n${hs.length ? `curl_setopt($ch, CURLOPT_HTTPHEADER, [\n${hs.map(([k, v]) => `    ${js(`${k}: ${v}`)},`).join('\n')}\n]);\n` : ''}${r.body ? `curl_setopt($ch, CURLOPT_POSTFIELDS, ${js(r.body)});\n` : ''}${r.user ? `curl_setopt($ch, CURLOPT_USERPWD, ${js(r.user)});\n` : ''}$response = curl_exec($ch);\ncurl_close($ch);\necho $response;`;
+    case 'php': return `<?php\n$ch = curl_init(${php(r.url)});\ncurl_setopt($ch, CURLOPT_CUSTOMREQUEST, ${php(r.method)});\ncurl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\n${hs.length ? `curl_setopt($ch, CURLOPT_HTTPHEADER, [\n${hs.map(([k, v]) => `    ${php(`${k}: ${v}`)},`).join('\n')}\n]);\n` : ''}${r.body ? `curl_setopt($ch, CURLOPT_POSTFIELDS, ${php(r.body)});\n` : ''}${r.user ? `curl_setopt($ch, CURLOPT_USERPWD, ${php(r.user)});\n` : ''}$response = curl_exec($ch);\ncurl_close($ch);\necho $response;`;
     case 'go': return `package main\n\nimport (\n\t"fmt"\n\t"io"\n\t"net/http"${r.body ? '\n\t"strings"' : ''}\n)\n\nfunc main() {\n\treq, err := http.NewRequest(${js(r.method)}, ${js(r.url)}, ${r.body ? `strings.NewReader(${js(r.body)})` : 'nil'})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n${hs.map(([k, v]) => `\treq.Header.Set(${js(k)}, ${js(v)})\n`).join('')}${r.user ? `\treq.SetBasicAuth(${r.user.split(':').map((x) => js(x)).concat(r.user.includes(':') ? [] : ['""']).slice(0, 2).join(', ')})\n` : ''}\tres, err := http.DefaultClient.Do(req)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer res.Body.Close()\n\tbody, _ := io.ReadAll(res.Body)\n\tfmt.Println(string(body))\n}`;
   }
   return '';
