@@ -406,7 +406,7 @@ const fmtVal = (v: unknown): string => {
 };
 const PNG_TECH = new Set(['ImageWidth', 'ImageHeight', 'BitDepth', 'ColorType', 'Compression', 'Filter', 'Interlace']);
 const SEG_NAMES: Record<string, string> = { ifd0: 'Image (IFD0)', exif: 'Camera & exposure (EXIF)', gps: 'Location (GPS)', ifd1: 'Thumbnail', interop: 'Interoperability', iptc: 'IPTC (captions, credits)', xmp: 'XMP', icc: 'Colour profile (ICC)', jfif: 'JFIF', ihdr: 'PNG header and text', makerNote: 'Maker notes' };
-const exifViewer = fileTool(S, { id: 'exif-viewer', name: 'EXIF Viewer', desc: 'See the hidden data in photos: camera, settings, date, GPS location, editing software and more', icon: I.eye, group: 'Photo metadata', keywords: 'exif viewer metadata photo gps location camera jpeg heic iptc xmp',
+export const exifViewer = fileTool(S, { id: 'exif-viewer', name: 'EXIF Viewer', desc: 'See the hidden data in photos: camera, settings, date, GPS location, editing software and more', icon: I.eye, group: 'Photo metadata', keywords: 'exif viewer metadata photo gps location camera jpeg heic iptc xmp',
   accept: 'image', label: 'Choose a photo (JPEG, HEIC, PNG, WebP, TIFF)',
   fn: async (ctx) => {
     const f = ctx.files[0]; const file = await f.bytes(); const exifr = (await import('exifr')).default;
@@ -434,7 +434,7 @@ const exifViewer = fileTool(S, { id: 'exif-viewer', name: 'EXIF Viewer', desc: '
     return blocks;
   } });
 
-const exifRemover = fileTool(S, { id: 'exif-remover', name: 'EXIF Remover', desc: 'Strip location, camera and personal data from photos without re-compressing them (JPEG, PNG, WebP)', icon: I.eraser, group: 'Photo metadata', keywords: 'exif remover strip metadata gps location photo privacy clean jpeg png webp',
+export const exifRemover = fileTool(S, { id: 'exif-remover', name: 'EXIF Remover', desc: 'Strip location, camera and personal data from photos without re-compressing them (JPEG, PNG, WebP)', icon: I.eraser, group: 'Photo metadata', keywords: 'exif remover strip metadata gps location photo privacy clean jpeg png webp',
   accept: 'image', multiple: true, label: 'Choose photos',
   fields: [fChk('orient', 'Keep rotation (orientation)', true), fChk('icc', 'Keep colour profile', true)],
   fn: async (ctx) => {

@@ -147,7 +147,14 @@ async function exercise(tool, spec) {
   }
   const steps = Array.isArray(spec) ? spec : [spec];
   let msg = 'ok';
-  for (const step of steps) {
+  for (const [n, step] of steps.entries()) {
+    try { msg = (await runStep(step)) ?? msg; } catch (e) { if (steps.length > 1) e.message = `step ${n + 1}: ${e.message}`; throw e; }
+  }
+  return msg;
+}
+
+async function runStep(step) {
+  {
     const g0 = await gen();
     if (step.opts) for (const [k, v] of Object.entries(step.opts)) await setOpt(k, v);
     if (step.sample) {
@@ -172,9 +179,9 @@ async function exercise(tool, spec) {
     if (want) assert(r.state === want, `state ${r.state}, wanted ${want}`);
     else if (!step.error) assert(r.state === 'ready', `state ${r.state}: ${r.of('note').map((n) => n.text).join(' | ')}`);
     if (step.error) { assert(r.state === 'error', `expected an error, got ${r.state}`); if (step.error instanceof RegExp) assert(step.error.test(r.note().text), `error “${r.note().text}”`); }
-    if (step.check) { const m = await step.check(r, api); if (typeof m === 'string') msg = m; }
+    if (step.check) { const m = await step.check(r, api); if (typeof m === 'string') return m; }
   }
-  return msg;
+  return null;
 }
 
 const selected = tools.filter((t) => (filter.startsWith('section:') ? t.section === filter.slice(8) : t.id.includes(filter)));
