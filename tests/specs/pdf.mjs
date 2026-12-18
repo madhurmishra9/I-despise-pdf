@@ -80,7 +80,8 @@ export default {
     { files: [F['attached.pdf']], check: (r) => eq(tableObj(r.table(0))['Attachments'], 'yes') },
   ],
   'pdf-attachment-extractor': [
-    { files: [F['attached.pdf']], check: (r) => { eq(r.stat('Attachments'), '2'); const z = unzipSync(new Uint8Array(r.file(0).bytes)); eq(Object.keys(z).sort().join(), 'data.csv,notes.txt'); eq(strFromU8(z['notes.txt']), 'hello from an attachment\n'); const ref = run('pdfdetach', ['-list', F['attached.pdf']]); for (const row of r.table(0).rows) has(ref, `'${row[0]}'`, 'pdfdetach lists it'); } },
+    { files: [F['attached.pdf']], check: (r) => { eq(r.stat('Attachments'), '2'); const z = unzipSync(new Uint8Array(r.file(0).bytes)); eq(Object.keys(z).sort().join(), 'data.csv,notes.txt'); eq(strFromU8(z['notes.txt']), 'hello from an attachment\n'); const ref = run('pdfdetach', ['-list', F['attached.pdf']]); // Poppler versions differ on quoting: "1: 'data.csv'" or "1: data.csv".
+    const listed = ref.split('\n').map((l) => l.replace(/^\d+:\s*/, '').replace(/^'(.*)'$/, '$1').trim()); for (const row of r.table(0).rows) ok(listed.includes(row[0]), `pdfdetach lists ${row[0]}: ${JSON.stringify(ref)}`); } },
     { files: [F['five.pdf']], check: (r) => { eq(r.stat('Attachments'), '0'); has(r.note(0).text, 'no attached files'); } },
   ],
   'pdf-word-counter': { files: [F['five.pdf']], check: (r) => {
@@ -186,7 +187,7 @@ r = PdfReader(sys.argv[1]); print(r.is_encrypted, r.decrypt('old-pass') != 0, Pd
   ],
   'powerpoint-to-pdf': [
     { files: [F['deck.pptx']], timeout: 60000, check: (r) => {
-      const f = r.file(0); const i = info(f); eq(i.pages, 3); eq(i.sizes[0].join('x'), '720x540'); const p3 = render(f, 3); const orange = p3.at(144, 108), blue = p3.at(504, 108);
+      const f = r.file(0); const i = info(f); eq(i.pages, 3); eq(i.sizes[0].join('x'), '720x540'); const p3 = render(f, 3); const orange = p3.at(144, 160) /* inside the box, below its label, whose width depends on the installed fonts */, blue = p3.at(504, 108);
       ok(orange[0] > 220 && orange[1] > 90 && orange[1] < 140 && orange[2] < 80, `orange box ${orange}`); ok(blue[2] > 200 && blue[0] < 70, `blue picture ${blue}`);
       const p1 = render(f, 1); let dark = 0; for (let x = 100; x < 620; x += 2) for (let y = 150; y < 260; y += 2) if (p1.at(x, y)[0] < 100) dark++; ok(dark > 200, `title drawn (${dark} dark pixels)`);
     } },
