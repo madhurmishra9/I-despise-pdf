@@ -188,6 +188,11 @@ export function renderLive(root: HTMLElement, tool: LiveTool): () => void {
   // ---------- file input ----------
   const picker = h('input', { type: 'file', class: 'visually-hidden', id: 'picker', tabIndex: -1,
     accept: inp?.type === 'file' ? INPUTS[inp.accept].accept || undefined : undefined, multiple: inp?.type === 'file' && !!inp.multiple });
+  // Folders: Chrome, Edge, Safari and the desktop app can pick a whole folder; phones pick files instead.
+  const canFolder = inp?.type === 'file' && !!inp.folder && 'webkitdirectory' in HTMLInputElement.prototype && !/Android|iPhone|iPad/i.test(navigator.userAgent);
+  const dirPicker = h('input', { type: 'file', class: 'visually-hidden', id: 'picker-dir', tabIndex: -1, multiple: true }) as HTMLInputElement;
+  if (inp?.type === 'file' && inp.folder) { dirPicker.setAttribute('webkitdirectory', ''); dirPicker.addEventListener('change', () => { if (dirPicker.files) addFiles(dirPicker.files); dirPicker.value = ''; }); }
+  const folderBtn = (cls: string) => (canFolder ? h('button', { class: cls, type: 'button', id: 'pick-folder', onclick: (e: Event) => { e.stopPropagation(); dirPicker.click(); } }, icon(I.folder, 18), 'Select a folder') : null);
   const fileList = h('ul', { class: 'file-list' });
   const fileCard = h('section', { class: 'card' });
   const drawFiles = () => {
@@ -199,7 +204,7 @@ export function renderLive(root: HTMLElement, tool: LiveTool): () => void {
     if (!files.length) {
       const zone = h('div', { class: 'dropzone compact', tabIndex: 0, role: 'button', onclick: () => picker.click(),
         onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); picker.click(); } } },
-        h('span', { class: 'btn primary' }, icon(I.upload, 18), `Select ${inp.multiple ? spec.many : spec.one}`),
+        h('span', { class: 'btn primary' }, icon(I.upload, 18), `Select ${inp.multiple ? spec.many : spec.one}`), folderBtn('btn secondary'),
         localMark('Runs on this device · nothing is uploaded'));
       zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('over'); });
       zone.addEventListener('dragleave', () => zone.classList.remove('over'));
@@ -209,7 +214,7 @@ export function renderLive(root: HTMLElement, tool: LiveTool): () => void {
       fileCard.replaceChildren(
         h('div', { class: 'row between' }, h('h2', { class: 'section-title' }, inp.label ?? (inp.multiple ? `${files.length} file${files.length === 1 ? '' : 's'}` : 'File'))),
         fileList,
-        h('button', { class: 'btn ghost', onclick: () => picker.click() }, inp.multiple ? spec.add : 'Choose another file'));
+        h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => picker.click() }, inp.multiple ? spec.add : 'Choose another file'), folderBtn('btn ghost')));
     }
   };
   const addFiles = (list: FileList | File[]) => {
@@ -244,7 +249,7 @@ export function renderLive(root: HTMLElement, tool: LiveTool): () => void {
 
   const actionBtn = tool.action ? h('button', { class: 'btn primary block', id: 'run', onclick: () => run() }, tool.action) : null;
 
-  root.append(bar(tool.name), h('main', { class: 'page' }, body), picker);
+  root.append(bar(tool.name), h('main', { class: 'page' }, body), picker, dirPicker);
   body.append(...[
     h('p', { class: 'tool-intro muted' }, caption(tool.desc)),
     inp?.type === 'text' ? h('section', { class: 'card' },

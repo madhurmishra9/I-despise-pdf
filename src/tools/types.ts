@@ -96,7 +96,7 @@ export interface Tool extends ToolMeta {
 export type LiveInput =
   | { type: 'text'; label?: string; placeholder?: string; rows?: number; sample?: string; mono?: boolean; accept?: string; optional?: boolean }
   | { type: 'text2'; labels: [string, string]; placeholder?: [string, string]; sample?: [string, string]; mono?: boolean; accept?: string }
-  | { type: 'file'; accept: InputKind; multiple?: boolean; minFiles?: number; label?: string };
+  | { type: 'file'; accept: InputKind; multiple?: boolean; minFiles?: number; label?: string; /** Also offer picking a whole folder (where the platform can). */ folder?: boolean };
 
 export interface LiveContext {
   text: string;

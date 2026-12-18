@@ -52,12 +52,12 @@ export function formTool(section: Section, d: Common & { fields: Field[]; fn: (o
 
 /** Pick file(s), then see the result. */
 export function fileTool(section: Section, d: Common & {
-  accept: import('../types').InputKind; multiple?: boolean; minFiles?: number; label?: string;
+  accept: import('../types').InputKind; multiple?: boolean; minFiles?: number; label?: string; folder?: boolean;
   fn: (ctx: LiveContext) => Result | Promise<Result>;
 }): LiveTool {
   return {
     kind: 'live', section, id: d.id, name: d.name, desc: d.desc, icon: d.icon, group: d.group, keywords: d.keywords, note: d.note, fields: d.fields, action: d.action,
-    input: { type: 'file', accept: d.accept, multiple: d.multiple, minFiles: d.minFiles, label: d.label },
+    input: { type: 'file', accept: d.accept, multiple: d.multiple, minFiles: d.minFiles, label: d.label, folder: d.folder },
     compute: d.fn,
   };
 }

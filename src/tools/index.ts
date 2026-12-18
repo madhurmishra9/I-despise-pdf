@@ -32,6 +32,7 @@ import { SOCIAL_TOOLS } from './live/social';
 import { IMAGE_CORE } from './live/image-core';
 import { IMAGE_FX } from './live/image-fx';
 import { IMAGE_MAKE } from './live/image-make';
+import { FILE_TOOLS } from './live/files';
 
 export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
@@ -61,7 +62,7 @@ export const TOOLS: AnyTool[] = [
   ...SOCIAL_TOOLS,
   ...IMAGE_CORE,
   ...IMAGE_FX,
-  ...IMAGE_MAKE,
+  ...IMAGE_MAKE, ...FILE_TOOLS,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);
