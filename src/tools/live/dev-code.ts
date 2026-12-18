@@ -112,7 +112,7 @@ export function jsonErrorAt(s: string): [number, string] | null {
   const num = () => { const m = s.slice(i).match(/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/); if (!m || !m[0] || m[0] === '-') bad('bad number'); i += m![0].length; };
   const val = (): void => {
     ws(); const c = s[i];
-    if (c === '{') { i++; ws(); if (s[i] === '}') { i++; return; } for (;;) { ws(); if (s[i] !== '"') bad(s[i] === '}' ? 'trailing comma before }' : `expected a "quoted" key, found ${s[i] ? `“${s[i]}”` : 'the end'}`); str(); ws(); if (s[i] !== ':') bad('expected : after the key'); i++; val(); ws(); if (s[i] === ',') { i++; continue; } if (s[i] === '}') { i++; return; } bad(`expected , or } but found ${s[i] ? `“${s[i]}”` : 'the end'}`); } }
+    if (c === '{') { i++; ws(); if (s[i] === '}') { i++; return; } for (;;) { ws(); if (s[i] !== '"') bad(s[i] === '}' ? 'trailing comma before }' : s[i] === "'" ? 'keys and strings need double quotes, not single quotes' : `expected a "quoted" key, found ${s[i] ? `“${s[i]}”` : 'the end'}`); str(); ws(); if (s[i] !== ':') bad('expected : after the key'); i++; val(); ws(); if (s[i] === ',') { i++; continue; } if (s[i] === '}') { i++; return; } bad(`expected , or } but found ${s[i] ? `“${s[i]}”` : 'the end'}`); } }
     if (c === '[') { i++; ws(); if (s[i] === ']') { i++; return; } for (;;) { ws(); if (s[i] === ']') bad('trailing comma before ]'); val(); ws(); if (s[i] === ',') { i++; continue; } if (s[i] === ']') { i++; return; } bad(`expected , or ] but found ${s[i] ? `“${s[i]}”` : 'the end'}`); } }
     if (c === '"') return str();
     if (c === 't') return lit('true'); if (c === 'f') return lit('false'); if (c === 'n') return lit('null');

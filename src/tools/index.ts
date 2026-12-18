@@ -19,6 +19,7 @@ import { DEV_CODE } from './live/dev-code';
 import { DEV_WEB } from './live/dev-web';
 import { DEV_NET } from './live/dev-net';
 import { DEV_PLAY } from './live/dev-play';
+import { DATA_TOOLS } from './live/data';
 
 export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
@@ -36,6 +37,7 @@ export const TOOLS: AnyTool[] = [
   pdfToExcel, pdfToHtml, pdfToEpub, pdfToTiff, extractImages, txtToPdf, mdToPdf, csvToPdf, epubToPdf,
   ...TEXT_TOOLS,
   ...DEV_CODE, ...DEV_ENCODE, ...DEV_WEB, ...DEV_NET, ...DEV_PLAY,
+  ...DATA_TOOLS,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

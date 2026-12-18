@@ -419,3 +419,14 @@ details.next[open] summary { margin-bottom: 12px; }
 .console .result { color: #a6e3a1; }
 .preview-host { display: block; min-height: 120px; border: 1px solid var(--line); border-radius: var(--r-ctl); overflow: auto; background: #fff; }
 .card.center { text-align: center; }
+
+/* data tools */
+.json-tree { font-family: var(--mono); font-size: .8125rem; line-height: 1.6; border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 8px 12px; max-height: 60vh; overflow: auto; background: var(--surface); }
+.json-tree summary { cursor: pointer; }
+.jt-kids { padding-left: 16px; border-left: 1px solid var(--line); margin-left: 4px; }
+.jt-key { color: var(--text-2); }
+.jt-type { color: var(--text-2); font-size: .75rem; }
+.jt-string { color: #0a7d3a; } .jt-number { color: #1d5fd1; } .jt-boolean { color: #a3399e; } .jt-null { color: var(--text-2); font-style: italic; }
+:root[data-theme="dark"] .jt-string { color: #7ed69a; } :root[data-theme="dark"] .jt-number { color: #8cb8ff; } :root[data-theme="dark"] .jt-boolean { color: #e09ae0; }
+.chart-wrap { overflow-x: auto; border-radius: var(--r-ctl); }
+.chart-wrap svg { display: block; max-width: 100%; height: auto; }
