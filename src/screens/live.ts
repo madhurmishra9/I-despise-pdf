@@ -97,7 +97,11 @@ export function renderBlock(b: Block, toolName: string): HTMLElement {
       return h('section', { class: 'out-block', 'data-out': 'html' }, label, div);
     }
     case 'note':
-      return h('p', { class: `note out-note ${b.kind ?? ''}`, 'data-out': 'note' }, icon(b.kind === 'error' ? I.close : b.kind === 'ok' ? I.check : I.info, 16), b.text);
+    {
+      // Notes can quote error messages, which can quote the input: always plain text, never markup.
+      const msg = h('span'); msg.textContent = b.text;
+      return h('p', { class: `note out-note ${b.kind ?? ''}`, 'data-out': 'note' }, icon(b.kind === 'error' ? I.close : b.kind === 'ok' ? I.check : I.info, 16), msg);
+    }
   }
 }
 

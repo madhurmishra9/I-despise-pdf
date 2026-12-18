@@ -182,7 +182,9 @@ export function lorem(kind: string, count: number, classic: boolean, seed = 1) {
 
 // ---------- markdown ----------
 async function md() { const { marked } = await import('marked'); return marked; }
-export const ghSlug = (s: string) => s.toLowerCase().trim().replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
+/** Drop HTML tags, repeating until none is left (one pass on "<<b>b>" would leave "<b>"). */
+const stripTags = (s: string) => { for (let prev = ''; prev !== s;) { prev = s; s = s.replace(/<[^<>]*>/g, ''); } return s; };
+export const ghSlug = (s: string) => stripTags(s.toLowerCase().trim()).replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
 async function mdToHtml(src: string, ids = true) {
   const marked = await md();
   const seen = new Map<string, number>();
