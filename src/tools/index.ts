@@ -25,6 +25,7 @@ import { UTIL_MONEY } from './live/util-money';
 import { UTIL_TIME } from './live/util-time';
 import { UTIL_CODES } from './live/util-codes';
 import { UTIL_NUMBERS } from './live/util-numbers';
+import { DESIGN_TOOLS } from './live/design';
 
 export const TOOLS: AnyTool[] = [
   merge, split, compress, editPdf, organize, imagesToPdf, pdfToImages, sign, ocr,
@@ -48,6 +49,7 @@ export const TOOLS: AnyTool[] = [
   ...UTIL_TIME,
   ...UTIL_CODES,
   ...UTIL_NUMBERS,
+  ...DESIGN_TOOLS,
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);

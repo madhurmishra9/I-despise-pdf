@@ -177,7 +177,7 @@ async function exercise(tool, spec) {
   return msg;
 }
 
-const selected = tools.filter((t) => t.id.includes(filter));
+const selected = tools.filter((t) => (filter.startsWith('section:') ? t.section === filter.slice(8) : t.id.includes(filter)));
 let pass = 0; const failures = [];
 const t0 = Date.now();
 for (const tool of selected) {

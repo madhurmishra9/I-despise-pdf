@@ -27,5 +27,10 @@ export async function fixtures() {
   fx.qrPhoto = put('photo-with-qr.png', PNG.sync.write(big));
   const blank = new PNG({ width: 300, height: 200 }); blank.data.fill(230);
   fx.noQr = put('no-qr.png', PNG.sync.write(blank));
+  // Pure red | green | blue thirds, for the colour-vision simulator.
+  const rgb = new PNG({ width: 300, height: 100 });
+  for (let y = 0; y < 100; y++) for (let x = 0; x < 300; x++) { const i = (y * 300 + x) * 4, k = Math.floor(x / 100); rgb.data[i] = k === 0 ? 255 : 0; rgb.data[i + 1] = k === 1 ? 255 : 0; rgb.data[i + 2] = k === 2 ? 255 : 0; rgb.data[i + 3] = 255; }
+  fx.rgb = put('rgb-thirds.png', PNG.sync.write(rgb));
+  fx.font = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
   return fx;
 }

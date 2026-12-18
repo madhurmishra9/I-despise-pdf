@@ -37,6 +37,7 @@
     "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "sql-formatter": "^15.10.1",
+    "svgo": "^4.1.0",
     "tesseract.js": "^7.0.0",
     "turndown": "^7.2.5"
   },
