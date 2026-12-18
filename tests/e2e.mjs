@@ -614,7 +614,11 @@ await check('confirm before leaving', async () => {
 // Home screen search
 await check('home search', async () => {
   await page.goto(base); await page.fill('.search-input', 'password');
-  const n = await page.locator('.tool-card').count(); assert(n === 2, `found ${n}`); return `${n} tools`;
+  const names = await page.locator('.tool-card').allInnerTexts(); const n = names.length;
+  for (const want of ['Protect PDF', 'Unlock PDF', 'Change PDF Password', 'Password Generator']) assert(names.some((t) => t.includes(want)), `missing ${want} in ${n} results`);
+  assert(n < 40, `search should narrow the list (found ${n})`);
+  await page.fill('.search-input', 'zzqxv-nothing'); const none = await page.locator('.tool-card').count(); assert(none === 0, `nonsense query found ${none}`);
+  return `${n} tools for "password", none for nonsense`;
 });
 
 await browser.close();

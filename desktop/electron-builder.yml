@@ -46,6 +46,9 @@ mac:
   gatekeeperAssess: false
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSCameraUsageDescription: Lets the webcam photo, video recorder and QR scanner tools use the camera. Photos and recordings stay on this computer.
+    NSMicrophoneUsageDescription: Lets the voice and video recorder tools record sound. Recordings stay on this computer and are never uploaded.
 dmg:
   artifactName: I-despise-pdf-${version}-macos-universal.${ext}
 

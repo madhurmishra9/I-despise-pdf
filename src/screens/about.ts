@@ -23,7 +23,7 @@ export function renderAbout(root: HTMLElement) {
       h('h3', null, 'Where are my files?'),
       h('p', null, 'On Android, saved files go to Documents/I-despise-pdf. On iPhone and iPad, open the Files app › On My iPhone › I-despise-pdf. Use Share to send a file straight to another app, Drive, iCloud or email. On Windows, macOS and Linux, Save as… lets you choose the folder.'),
       h('h3', null, 'Open-source components'),
-      h('p', { class: 'small muted' }, 'Built with pdf-lib (@cantoo/pdf-lib, MIT), PDF.js (Apache-2.0), Tesseract.js and Tesseract OCR (Apache-2.0), fflate (MIT) and Capacitor (MIT).'),
+      h('p', { class: 'small muted' }, 'Built with pdf-lib (@cantoo/pdf-lib, MIT), PDF.js (Apache-2.0), Tesseract.js and Tesseract OCR (Apache-2.0), fflate (MIT) and Capacitor (MIT). Also: DOMPurify (Apache-2.0), jsQR (Apache-2.0), diff and highlight.js (BSD-3-Clause), and marked, turndown, KaTeX, js-yaml, js-beautify, sql-formatter, SVGO, JSONPath-Plus, QRCode, JsBarcode, exifr, gifenc, mp4-muxer, webm-muxer, @noble/hashes, @noble/curves and @scure/bip39 (MIT).'),
     ),
   );
 }

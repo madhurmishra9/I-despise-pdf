@@ -59,6 +59,11 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<false/>
 	</dict>
+	<!-- Camera and microphone: asked for only when you open a recorder, the webcam photo tool or the QR scanner. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Lets the webcam photo, video recorder and QR scanner tools use the camera. Photos and recordings stay on this device.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Lets the voice and video recorder tools record sound. Recordings stay on this device and are never uploaded.</string>
 	<!-- Used when the share sheet offers "Save Image" for exported pages. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Lets you save converted page images to your photo library when you choose "Save Image".</string>

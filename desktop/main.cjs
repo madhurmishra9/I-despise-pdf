@@ -1,5 +1,5 @@
 // I-despise-pdf desktop: the offline web app in a locked-down Electron window.
-const { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, desktopCapturer, dialog, ipcMain, Menu, protocol, session, shell, systemPreferences } = require('electron');
 const { readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 
@@ -93,9 +93,36 @@ app.whenReady().then(() => {
       details.url.startsWith('blob:') || details.url.startsWith('devtools:') || details.url.startsWith('chrome-extension:');
     cb({ cancel: !ok });
   });
-  // No camera, microphone, location, notifications, etc.
-  ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
-  ses.setPermissionCheckHandler(() => false);
+  // Only the bundled app may ask, and only for the camera and microphone (the
+  // recorder, webcam photo and QR scanner tools). No location, notifications,
+  // clipboard reading, MIDI, USB, etc.
+  const fromApp = (url) => typeof url === 'string' && (url === ORIGIN || url.startsWith(`${ORIGIN}/`));
+  ses.setPermissionRequestHandler(async (_wc, perm, cb, details) => {
+    if (perm !== 'media' || !fromApp(details.requestingUrl)) return cb(false);
+    const types = details.mediaTypes || [];
+    if (!types.length || types.some((t) => t !== 'audio' && t !== 'video')) return cb(false);
+    if (process.platform === 'darwin') {
+      // macOS asks once per app; denying here keeps the web prompt consistent.
+      for (const t of types) if (!(await systemPreferences.askForMediaAccess(t === 'video' ? 'camera' : 'microphone'))) return cb(false);
+    }
+    cb(true);
+  });
+  ses.setPermissionCheckHandler((_wc, perm, origin) => perm === 'media' && fromApp(origin));
+  // Screen recorder: the user picks a screen or window from a native list.
+  ses.setDisplayMediaRequestHandler(async (request, cb) => {
+    try {
+      if (!fromApp(request.securityOrigin) && !fromApp(request.frame?.url)) return cb({});
+      const sources = (await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } })).slice(0, 12);
+      if (!sources.length) return cb({});
+      const win = BrowserWindow.fromWebContents(request.frame) || BrowserWindow.getFocusedWindow();
+      const names = sources.map((s, i) => (s.id.startsWith('screen:') ? (sources.filter((x) => x.id.startsWith('screen:')).length > 1 ? `Screen ${i + 1}` : 'Entire screen') : s.name.slice(0, 60) || 'Window'));
+      const { response } = await dialog.showMessageBox(win, { type: 'question', message: 'What do you want to record?', detail: 'The recording stays on this computer.', buttons: [...names, 'Cancel'], cancelId: names.length, defaultId: 0, noLink: true });
+      if (response >= sources.length) return cb({});
+      cb({ video: sources[response], ...(request.audioRequested && process.platform === 'win32' ? { audio: 'loopback' } : {}) });
+    } catch {
+      cb({});
+    }
+  }, { useSystemPicker: true });
   ses.setSpellCheckerDictionaryDownloadURL('https://invalid.invalid/');
 
   ipcMain.handle('save-file', async (event, name, bytes) => {
