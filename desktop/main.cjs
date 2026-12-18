@@ -1,4 +1,4 @@
-// I-despise-pdf desktop: the offline web app in a locked-down Electron window.
+// Local Toolbox desktop: the offline web app in a locked-down Electron window.
 const { app, BrowserWindow, desktopCapturer, dialog, ipcMain, Menu, protocol, session, shell, systemPreferences } = require('electron');
 const { readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
@@ -12,7 +12,7 @@ const MIME = {
 
 const WEB_ROOT = path.join(__dirname, 'www');
 const SCHEME = 'app';
-const ORIGIN = `${SCHEME}://i-despise-pdf`;
+const ORIGIN = `${SCHEME}://local-toolbox`;
 
 // Serve the bundled files from a private, secure scheme (module workers,
 // WASM and fetch() do not work from file://).
@@ -34,7 +34,7 @@ function createWindow() {
     height: 860,
     minWidth: 380,
     minHeight: 560,
-    title: 'I-despise-pdf',
+    title: 'Local Toolbox',
     backgroundColor: '#f6f7fb',
     show: false,
     autoHideMenuBar: true,

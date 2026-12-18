@@ -1,11 +1,13 @@
-# I-despise-pdf
+# Local Toolbox
 
-A free, offline PDF toolkit for phones and tablets, built from one codebase as two store apps:
+568 free tools that run entirely on your device: PDF, images, audio & video, text, developer, data and more. No uploads, no account, no ads, and it works offline. One codebase builds the two store apps:
 
 | Platform | Store name | Bundle / package ID |
 |---|---|---|
-| Android (Google Play) | **I-despise-pdf** | `io.github.madhurmishra9.idespisepdf` |
-| iOS / iPadOS (App Store) | **I-despise-pdf** | `io.github.madhurmishra9.idespisepdf` |
+| Android (Google Play) | **Local Toolbox** | `io.github.madhurmishra9.idespisepdf` |
+| iOS / iPadOS (App Store) | **Local Toolbox** | `io.github.madhurmishra9.idespisepdf` |
+
+The app was called *I-despise-pdf* before it grew beyond PDFs. The bundle and package IDs keep the original name on purpose: changing them would make the stores treat it as a different app.
 
 Everything runs on the device. No uploads, no account, no ads, no analytics, and it works with no internet connection.
 
@@ -34,7 +36,7 @@ Every tool runs on the device, offline. The home screen groups them into twelve 
 
 **Settings** (gear icon on the home screen): light / dark / system theme, six accent colours, text size, reduce motion, vibration feedback, recently used tools, confirm-before-leaving, and default options for Images → PDF and Compress. Settings live only in the device's local storage.
 
-Results can be saved to the device (Android: `Documents/I-despise-pdf`; iOS: Files › On My iPhone › I-despise-pdf), shared through the system share sheet, or passed straight into another tool.
+Results can be saved to the device (Android: `Documents/Local Toolbox`; iOS: Files › On My iPhone › Local Toolbox), shared through the system share sheet, or passed straight into another tool.
 
 **Office files:** Word (.docx), PowerPoint (.pptx) and Excel (.xlsx / .csv) → PDF are rebuilt on the device from the file's contents: text, headings, lists, tables and pictures for Word; shapes, text, pictures and tables for PowerPoint; every sheet as a table for Excel. Complex layouts, charts, SmartArt and effects are simplified, because a full office engine isn't practical inside a phone app. PDF → Word and PDF → PowerPoint are not included. (PDF → Excel extracts the tables from text-based PDFs.)
 

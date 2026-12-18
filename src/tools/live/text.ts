@@ -76,7 +76,7 @@ export function slugify(s: string, sep = '-', lower = true, max = 0) {
 
 const caseTool = (id: string, name: string, c: string, example: string, keywords = ''): LiveTool => T({
   id, name, desc: `Convert text to ${name} — e.g. “${example}”`, icon: I.caseAa, group: 'Change case', keywords: `case convert ${keywords}`,
-  sample: 'hello world from I-despise-pdf\nuserAccountID\nHTTP response code', fn: (s) => out(convertCase(s, c)),
+  sample: 'hello world from Local Toolbox\nuserAccountID\nHTTP response code', fn: (s) => out(convertCase(s, c)),
 });
 
 // ---------- extraction ----------
@@ -465,7 +465,7 @@ export const TEXT_TOOLS: LiveTool[] = [
 
   // ----- Change case -----
   T({ id: 'case-converter', name: 'Case Converter', desc: 'Switch text between UPPER, lower, Title, Sentence, camelCase, snake_case and more', icon: I.caseAa, group: 'Change case', keywords: 'case upper lower title sentence camel snake kebab',
-    sample: 'hello world from I-despise-pdf', fields: [fSel('to', 'Convert to', [['upper', 'UPPERCASE'], ['lower', 'lowercase'], ['title', 'Title Case'], ['sentence', 'Sentence case'], ['camel', 'camelCase'], ['pascal', 'PascalCase'], ['snake', 'snake_case'], ['kebab', 'kebab-case'], ['constant', 'CONSTANT_CASE'], ['dot', 'dot.case'], ['path', 'path/case'], ['alternating', 'aLtErNaTiNg'], ['inverse', 'iNVERSE']], 'title')],
+    sample: 'hello world from Local Toolbox', fields: [fSel('to', 'Convert to', [['upper', 'UPPERCASE'], ['lower', 'lowercase'], ['title', 'Title Case'], ['sentence', 'Sentence case'], ['camel', 'camelCase'], ['pascal', 'PascalCase'], ['snake', 'snake_case'], ['kebab', 'kebab-case'], ['constant', 'CONSTANT_CASE'], ['dot', 'dot.case'], ['path', 'path/case'], ['alternating', 'aLtErNaTiNg'], ['inverse', 'iNVERSE']], 'title')],
     fn: (s, o) => out(convertCase(s, o.to)) }),
   caseTool('camel-case', 'camelCase', 'camel', 'userAccountId', 'javascript variable'),
   caseTool('pascal-case', 'PascalCase', 'pascal', 'UserAccountId', 'class name upper camel'),

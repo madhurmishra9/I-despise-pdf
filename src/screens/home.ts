@@ -96,7 +96,7 @@ export function renderHome(root: HTMLElement) {
   root.append(
     h('header', { class: 'home-header' }, h('div', { class: 'wrap' },
       h('div', { class: 'brand-row' },
-        h('div', { class: 'brand' }, h('img', { src: './favicon.svg', alt: '', width: 28, height: 28 }), h('span', null, 'I-despise-', h('b', null, 'pdf'))),
+        h('div', { class: 'brand' }, h('img', { src: './favicon.svg', alt: '', width: 28, height: 28 }), h('span', null, 'Local ', h('b', null, 'Toolbox'))),
         h('div', { class: 'brand-tools' },
           localMark('Offline'),
           h('a', { class: 'icon-btn', href: '#/about', 'aria-label': 'About and privacy' }, icon(I.info, 20)),

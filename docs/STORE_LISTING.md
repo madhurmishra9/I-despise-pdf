@@ -4,7 +4,7 @@
 
 | | Google Play | App Store |
 |---|---|---|
-| App name (≤30 chars) | I-despise-pdf | I-despise-pdf |
+| App name (≤30 chars) | Local Toolbox | Local Toolbox |
 | Subtitle (iOS, ≤30) | — | 568 offline tools, no uploads |
 | Category | Productivity | Productivity (secondary: Business) |
 | Price | Free, no in-app purchases, no ads | Free, no in-app purchases, no ads |
@@ -22,7 +22,7 @@
 ```
 Every PDF tool you need, and hundreds more, and your files never leave your phone.
 
-I-despise-pdf works completely offline. There are no uploads, no servers, no account, no ads and no tracking. Your documents stay private on your device.
+Local Toolbox works completely offline. There are no uploads, no servers, no account, no ads and no tracking. Your documents stay private on your device.
 
 ORGANIZE
 • Merge PDF — combine files in any order
@@ -140,7 +140,7 @@ Capture the home screen, Merge (file list), Organize (page grid), Sign (placemen
 
 ## Assets in this repo
 
-The icon is a grumpy PDF page on a red-orange gradient. Its source is `assets/icon/icon.svg`; regenerate every size with `node scripts/generate-icons.mjs` (needs Playwright).
+The icon is an open toolbox, with a wrench and a screwdriver, on the brand's red gradient. Its source is `assets/icon/icon.svg`; regenerate every size with `node scripts/generate-icons.mjs` (needs Playwright).
 
 - `assets/icon-only.png`: 1024×1024 App Store icon (no transparency)
 - `assets/store-icon-512.png`: 512×512 Play Store icon

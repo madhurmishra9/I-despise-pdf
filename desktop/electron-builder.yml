@@ -1,8 +1,8 @@
 appId: io.github.madhurmishra9.idespisepdf.desktop
-productName: I-despise-pdf
-executableName: i-despise-pdf
-copyright: Copyright © 2026 I-despise-pdf
-artifactName: I-despise-pdf-${version}-${os}-${arch}.${ext}
+productName: Local Toolbox
+executableName: local-toolbox
+copyright: Copyright © 2026 Local Toolbox
+artifactName: Local-Toolbox-${version}-${os}-${arch}.${ext}
 directories:
   output: release
   buildResources: build
@@ -32,9 +32,9 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: I-despise-pdf
-  uninstallDisplayName: I-despise-pdf
-  artifactName: I-despise-pdf-${version}-windows-${arch}-setup.${ext}
+  shortcutName: Local Toolbox
+  uninstallDisplayName: Local Toolbox
+  artifactName: Local-Toolbox-${version}-windows-${arch}-setup.${ext}
 
 mac:
   target:
@@ -50,7 +50,7 @@ mac:
     NSCameraUsageDescription: Lets the webcam photo, video recorder and QR scanner tools use the camera. Photos and recordings stay on this computer.
     NSMicrophoneUsageDescription: Lets the voice and video recorder tools record sound. Recordings stay on this computer and are never uploaded.
 dmg:
-  artifactName: I-despise-pdf-${version}-macos-universal.${ext}
+  artifactName: Local-Toolbox-${version}-macos-universal.${ext}
 
 linux:
   target:
@@ -60,13 +60,13 @@ linux:
       arch: [x64, arm64]
   category: Office
   icon: build/icon.png
-  maintainer: I-despise-pdf <noreply@github.com>
-  synopsis: Offline PDF toolkit
-  description: Merge, split, compress, sign, OCR and more. Every tool runs on your computer; nothing is uploaded.
+  maintainer: Local Toolbox <noreply@github.com>
+  synopsis: Offline toolbox: PDF, images, media, text and developer tools
+  description: 568 tools for PDFs, images, audio and video, text, data and code. Every tool runs on your computer; nothing is uploaded.
 deb:
-  artifactName: I-despise-pdf-${version}-linux-${arch}.${ext}
+  artifactName: Local-Toolbox-${version}-linux-${arch}.${ext}
 appImage:
-  artifactName: I-despise-pdf-${version}-linux-${arch}.${ext}
+  artifactName: Local-Toolbox-${version}-linux-${arch}.${ext}
 
 # No auto-update feed: the app never contacts a server.
 publish: []

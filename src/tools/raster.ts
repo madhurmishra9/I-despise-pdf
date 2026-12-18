@@ -53,6 +53,6 @@ export async function rasterizePdf(
     p.drawImage(jpg, { x: 0, y: 0, width: vp.width, height: vp.height });
     await yieldUI();
   }
-  out.setProducer('I-despise-pdf (offline)');
+  out.setProducer('Local Toolbox (offline)');
   return out.save({ useObjectStreams: true });
 }

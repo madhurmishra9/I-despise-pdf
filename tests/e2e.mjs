@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 
 // A fresh, private (0700) directory with a random name, so fixtures can't be
 // pre-created or swapped by another user on a shared machine.
-const dir = mkdtempSync(join(tmpdir(), 'i-despise-pdf-e2e-'));
+const dir = mkdtempSync(join(tmpdir(), 'local-toolbox-e2e-'));
 process.on('exit', () => { if (!process.env.KEEP_TEST_FILES) rmSync(dir, { recursive: true, force: true }); });
 
 async function makePdf(name, pages = 5, { rotateSecond = false, form = false } = {}) {

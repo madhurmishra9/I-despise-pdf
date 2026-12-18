@@ -1,13 +1,13 @@
 {
-  "name": "i-despise-pdf-desktop",
-  "productName": "I-despise-pdf",
+  "name": "local-toolbox-desktop",
+  "productName": "Local Toolbox",
   "version": "1.0.0",
-  "description": "Offline PDF toolkit — every tool runs on your computer",
-  "author": "I-despise-pdf",
+  "description": "Local Toolbox: offline PDF, image, media, text and developer tools that run on your computer",
+  "author": "Local Toolbox",
   "license": "MIT",
   "private": true,
   "main": "main.cjs",
-  "homepage": "https://github.com/madhurmishra9/i-despise-pdf",
+  "homepage": "https://github.com/madhurmishra9/Local_toolbox",
   "scripts": {
     "prepare-web": "node prepare-web.cjs",
     "start": "npm run prepare-web && electron .",

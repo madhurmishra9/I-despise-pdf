@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 
-export const dir = mkdtempSync(join(tmpdir(), 'i-despise-pdf-tools-'));
+export const dir = mkdtempSync(join(tmpdir(), 'local-toolbox-tools-'));
 process.on('exit', () => { if (!process.env.KEEP_TEST_FILES) rmSync(dir, { recursive: true, force: true }); });
 
 export const put = (name, data) => { const p = join(dir, name); writeFileSync(p, data); return p; };

@@ -1,9 +1,9 @@
 {
-  "name": "i-despise-pdf",
+  "name": "local-toolbox",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "I-despise-pdf: offline PDF toolkit for Android, iOS, Windows, macOS and Linux",
+  "description": "Local Toolbox: 568+ offline tools (PDF, images, audio & video, text, developer, data) for Android, iOS, Windows, macOS and Linux",
   "license": "MIT",
   "scripts": {
     "postinstall": "node scripts/copy-assets.mjs",

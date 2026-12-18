@@ -11,7 +11,7 @@ const { PDFDocument, StandardFonts } = require('@cantoo/pdf-lib');
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 // Private (0700), randomly named directory: see tests/e2e.mjs.
-const dir = mkdtempSync(join(tmpdir(), 'i-despise-pdf-desktop-'));
+const dir = mkdtempSync(join(tmpdir(), 'local-toolbox-desktop-'));
 process.on('exit', () => { if (!process.env.KEEP_TEST_FILES) rmSync(dir, { recursive: true, force: true }); });
 const doc = await PDFDocument.create(); const font = await doc.embedFont(StandardFonts.Helvetica);
 for (let i = 1; i <= 3; i++) doc.addPage([595, 842]).drawText(`Desktop page ${i} HELLO WORLD`, { x: 60, y: 600, size: 30, font });
@@ -39,7 +39,7 @@ const check = async (name, fn) => { try { results.push(['✔', name, (await fn()
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
 await win.waitForSelector('.tool-card');
-await check('loads from app:// origin', async () => { const u = win.url(); assert(u.startsWith('app://i-despise-pdf/'), u); return u; });
+await check('loads from app:// origin', async () => { const u = win.url(); assert(u.startsWith('app://local-toolbox/'), u); return u; });
 // The smoke test hops between tools with files loaded; skip the leave confirmation.
 await win.evaluate(() => localStorage.setItem('idp.settings.v1', '{"confirmLeave":false}'));
 await win.reload();
