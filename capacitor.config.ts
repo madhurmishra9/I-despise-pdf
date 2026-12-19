@@ -1,11 +1,11 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 // One web codebase ships as two store apps:
-//   Android  -> "I-despise-pdf"  (strings.xml)
-//   iOS      -> "I-despise-pdf" (display name set in ios/App/App/Info.plist)
+//   Android  -> "Local Toolbox"  (strings.xml)
+//   iOS      -> "Local Toolbox" (display name set in ios/App/App/Info.plist)
 const config: CapacitorConfig = {
   appId: 'io.github.madhurmishra9.idespisepdf',
-  appName: 'I-despise-pdf',
+  appName: 'Local Toolbox',
   webDir: 'dist',
   android: {
     allowMixedContent: false,

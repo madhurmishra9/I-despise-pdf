@@ -1,6 +1,6 @@
 # Security policy
 
-I-despise-pdf processes documents entirely on the user's device and makes no network requests. Security reports are taken seriously.
+Local Toolbox processes documents entirely on the user's device and makes no network requests. Security reports are taken seriously.
 
 ## Reporting a vulnerability
 

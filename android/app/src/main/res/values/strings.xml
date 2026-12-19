@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">I-despise-pdf</string>
-    <string name="title_activity_main">I-despise-pdf</string>
+    <string name="app_name">Local Toolbox</string>
+    <string name="title_activity_main">Local Toolbox</string>
     <string name="package_name">io.github.madhurmishra9.idespisepdf</string>
     <string name="custom_url_scheme">io.github.madhurmishra9.idespisepdf</string>
 </resources>

@@ -28,11 +28,11 @@ function route() {
   window.scrollTo(0, 0);
   const tool = name === 'tool' && arg ? toolById(arg) : undefined;
   if (tool) {
-    document.title = `${tool.name} · I-despise-pdf`;
+    document.title = `${tool.name} · Local Toolbox`;
     cleanup = tool.kind === 'live' ? renderLive(app, tool) : tool.kind === 'widget' ? renderWidget(app, tool) : renderTool(app, tool);
     return;
   }
-  document.title = 'I-despise-pdf';
+  document.title = 'Local Toolbox';
   if (name === 'about') renderAbout(app);
   else if (name === 'settings') renderSettings(app);
   else cleanup = renderHome(app);

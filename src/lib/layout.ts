@@ -67,7 +67,7 @@ export async function pdfBackend(page: PageSetup): Promise<Backend> {
     line: (x1, y1, x2, y2, c, w) => cur.drawLine({ start: { x: x1, y: page.height - y1 }, end: { x: x2, y: page.height - y2 }, thickness: w, color: hexToRgb(c) }),
     image: async (b, mime, x, y, w, h) => { const img = mime === 'image/png' ? await doc.embedPng(b) : await doc.embedJpg(b); cur.drawImage(img, { x, y: page.height - y - h, width: w, height: h }); },
     newPage: async () => { cur = doc.addPage([page.width, page.height]); },
-    finish: async () => { doc.setProducer('I-despise-pdf (offline)'); return doc.save({ useObjectStreams: true }); },
+    finish: async () => { doc.setProducer('Local Toolbox (offline)'); return doc.save({ useObjectStreams: true }); },
   };
 }
 
@@ -97,7 +97,7 @@ export async function canvasBackend(page: PageSetup, scale = 2): Promise<Backend
     line: (x1, y1, x2, y2, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); },
     image: async (b, mime, x, y, w, h) => { const bm = await createImageBitmap(new Blob([b as Uint8Array<ArrayBuffer>], { type: mime })); ctx.drawImage(bm, x, y, w, h); bm.close(); },
     newPage: async () => { await flush(); clear(); },
-    finish: async () => { await flush(); canvas.width = canvas.height = 0; doc.setProducer('I-despise-pdf (offline)'); return doc.save({ useObjectStreams: true }); },
+    finish: async () => { await flush(); canvas.width = canvas.height = 0; doc.setProducer('Local Toolbox (offline)'); return doc.save({ useObjectStreams: true }); },
   };
 }
 
