@@ -81,7 +81,7 @@ jobs:
         run: |
           npm i --no-save playwright
           xvfb-run -a node tests/desktop-smoke.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Local-Toolbox-${{ matrix.target }}
           if-no-files-found: error
