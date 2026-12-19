@@ -8,5 +8,10 @@
 	<!-- Lets the user's chosen files be read and saved via the system dialogs. -->
 	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
+	<!-- Camera and microphone for the recorder, webcam photo and QR scanner tools (asked for on first use). -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
 </dict>
 </plist>

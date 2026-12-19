@@ -31,7 +31,7 @@ export async function renderPage(doc: PdfJsDoc, pageNo: number, scale: number, b
   const canvas = document.createElement('canvas');
   // Keep canvases within mobile WebView limits (~16.7M pixels on iOS).
   const maxPixels = 16_000_000;
-  let w = Math.floor(viewport.width), hgt = Math.floor(viewport.height);
+  let w = Math.round(viewport.width), hgt = Math.round(viewport.height);
   let vp = viewport;
   if (w * hgt > maxPixels) {
     const k = Math.sqrt(maxPixels / (w * hgt));
@@ -43,7 +43,7 @@ export async function renderPage(doc: PdfJsDoc, pageNo: number, scale: number, b
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, w, hgt);
-  await page.render({ canvas, canvasContext: ctx, viewport: vp } as any).promise;
+  await page.render({ canvas, canvasContext: ctx, viewport: vp, background } as any).promise;
   page.cleanup();
   return canvas;
 }

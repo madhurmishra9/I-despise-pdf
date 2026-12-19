@@ -18,8 +18,20 @@ for (let i = 1; i <= 3; i++) doc.addPage([595, 842]).drawText(`Desktop page ${i}
 const pdf = join(dir, 'd.pdf'); writeFileSync(pdf, await doc.save());
 
 const executablePath = createRequire(join(root, 'desktop', 'package.json'))('electron');
-const app = await electron.launch({ executablePath, cwd: join(root, 'desktop'), args: ['.', '--no-sandbox'], env: { ...process.env } });
-const win = await app.firstWindow();
+// A cold Electron start on a busy CI runner can miss Playwright's default
+// 30 s launch timeout, so allow longer and retry before giving up.
+let app, win;
+for (let attempt = 1; ; attempt++) {
+  try {
+    app = await electron.launch({ executablePath, cwd: join(root, 'desktop'), args: ['.', '--no-sandbox'], env: { ...process.env }, timeout: 90_000 });
+    win = await app.firstWindow({ timeout: 60_000 });
+    break;
+  } catch (e) {
+    await app?.close().catch(() => {}); app = undefined;
+    if (attempt >= 3) throw e;
+    console.log(`Electron did not start (attempt ${attempt}): ${String(e.message || e).split('\n')[0]}; retrying`);
+  }
+}
 const errors = [];
 win.on('pageerror', (e) => errors.push(String(e)));
 const results = [];
@@ -28,11 +40,25 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 
 await win.waitForSelector('.tool-card');
 await check('loads from app:// origin', async () => { const u = win.url(); assert(u.startsWith('app://i-despise-pdf/'), u); return u; });
+// The smoke test hops between tools with files loaded; skip the leave confirmation.
+await win.evaluate(() => localStorage.setItem('idp.settings.v1', '{"confirmLeave":false}'));
+await win.reload();
+await win.locator('.home-header').waitFor();
 await check('no Node.js in page', async () => { const t = await win.evaluate(() => typeof require + '/' + typeof process); assert(t === 'undefined/undefined', t); return t; });
 await check('desktop bridge present', async () => { const t = await win.evaluate(() => Object.keys(window.desktop || {}).join(',')); assert(t.includes('saveFile'), t); return t; });
 await check('internet blocked', async () => {
   const r = await win.evaluate(async () => { try { await fetch('https://example.com/'); return 'reached'; } catch (e) { return 'blocked'; } });
   assert(r === 'blocked', r); return r;
+});
+await check('only camera / microphone permissions allowed', async () => {
+  const r = await win.evaluate(async () => {
+    const q = async (name) => { try { return (await navigator.permissions.query({ name })).state; } catch { return 'unsupported'; } };
+    const geo = await new Promise((res) => navigator.geolocation.getCurrentPosition(() => res('granted'), (e) => res(e.code === 1 ? 'denied' : `error ${e.code}`), { timeout: 3000 }));
+    return { camera: await q('camera'), microphone: await q('microphone'), notifications: Notification.permission === 'granted' ? 'granted' : await q('notifications'), geolocation: geo };
+  });
+  assert(r.geolocation === 'denied', `geolocation ${r.geolocation}`); assert(r.notifications !== 'granted', `notifications ${r.notifications}`);
+  assert(r.camera !== 'denied' && r.microphone !== 'denied', `camera ${r.camera}, microphone ${r.microphone}`);
+  return JSON.stringify(r);
 });
 await check('navigation away blocked', async () => {
   await win.evaluate(() => { location.href = 'https://example.com/'; }); await win.waitForTimeout(800);

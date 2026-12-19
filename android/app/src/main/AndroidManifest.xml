@@ -39,6 +39,16 @@
          local https://localhost origin. The app makes no external requests:
          the Content-Security-Policy in index.html blocks every remote host. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Short haptic feedback (can be turned off in Settings). Normal permission, no prompt. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Camera and microphone: asked for only when you open a recorder, the webcam
+         photo tool or the QR scanner. Nothing is sent anywhere; recordings stay on the device. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Only for saving to Documents on Android 9 and older. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 

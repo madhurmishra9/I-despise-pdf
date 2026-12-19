@@ -37,7 +37,7 @@ Add these repository secrets and the workflow signs automatically:
 - The window loads only the app's own files, from a private `app://` origin. It cannot navigate elsewhere, and external links open in your browser.
 - **Offline is enforced:** every network request that isn't for the app's own files is cancelled in the main process, on top of the page's Content-Security-Policy.
 - The page runs sandboxed with context isolation and no Node.js. The only bridge to the computer is a native *Save as…* dialog.
-- Camera, microphone, location and notification permissions are always denied. There is no auto-updater and no telemetry.
+- Only the app's own page may ask for the camera or microphone (the recorder, webcam photo and QR scanner tools), and only when you start one. The screen recorder shows a native list of screens and windows to choose from. Every other permission (location, notifications, clipboard reading, USB, MIDI…) is always denied. There is no auto-updater and no telemetry.
 - Electron fuses are hardened: no `RunAsNode`, no `NODE_OPTIONS` or `--inspect`, and the app archive is integrity-checked and must be loaded from it.
 
 ## Build locally

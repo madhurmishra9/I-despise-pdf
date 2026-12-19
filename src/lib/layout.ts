@@ -16,7 +16,9 @@ export type Block =
   | { kind: 'text'; runs: Run[]; indent?: number; before?: number; after?: number; bullet?: string; quote?: boolean; shade?: boolean; preserve?: boolean; align?: 'center' }
   | { kind: 'rule' }
   | { kind: 'break' }
-  | { kind: 'table'; rows: string[][]; header: boolean; style: Style };
+  | { kind: 'table'; rows: string[][]; header: boolean; style: Style }
+  /** A PNG or JPEG picture, w × h in points (shrunk to fit the column and the page). */
+  | { kind: 'image'; bytes: Uint8Array; mime: 'image/png' | 'image/jpeg'; w: number; h: number; align?: 'center' };
 
 export interface PageSetup { width: number; height: number; margin: number }
 
@@ -24,11 +26,12 @@ export const PAGE: Record<string, [number, number]> = {
   a4: [595.28, 841.89], letter: [612, 792], legal: [612, 1008], a5: [419.53, 595.28],
 };
 
-interface Backend {
+export interface Backend {
   measure(text: string, s: Style): number;
   text(str: string, x: number, baseline: number, s: Style): void;
   rect(x: number, y: number, w: number, h: number, fill: string): void;
   line(x1: number, y1: number, x2: number, y2: number, color: string, width: number): void;
+  image(bytes: Uint8Array, mime: string, x: number, y: number, w: number, h: number): Promise<void>;
   newPage(): Promise<void>;
   finish(): Promise<Uint8Array>;
 }
@@ -50,7 +53,7 @@ export async function isLatin(text: string): Promise<boolean> {
   return true;
 }
 
-async function pdfBackend(page: PageSetup): Promise<Backend> {
+export async function pdfBackend(page: PageSetup): Promise<Backend> {
   const doc = await PDFDocument.create();
   const fonts = new Map<string, PDFFont>();
   for (const fam of Object.keys(STD) as Family[]) for (let i = 0; i < 4; i++) fonts.set(`${fam}${i}`, await doc.embedFont(STD[fam][i]));
@@ -62,6 +65,7 @@ async function pdfBackend(page: PageSetup): Promise<Backend> {
     text: (t, x, y, s) => cur.drawText(clean(font(s), t), { x, y: page.height - y, size: s.size, font: font(s), color: hexToRgb(s.color ?? '#111111') }),
     rect: (x, y, w, h, fill) => cur.drawRectangle({ x, y: page.height - y - h, width: w, height: h, color: hexToRgb(fill) }),
     line: (x1, y1, x2, y2, c, w) => cur.drawLine({ start: { x: x1, y: page.height - y1 }, end: { x: x2, y: page.height - y2 }, thickness: w, color: hexToRgb(c) }),
+    image: async (b, mime, x, y, w, h) => { const img = mime === 'image/png' ? await doc.embedPng(b) : await doc.embedJpg(b); cur.drawImage(img, { x, y: page.height - y - h, width: w, height: h }); },
     newPage: async () => { cur = doc.addPage([page.width, page.height]); },
     finish: async () => { doc.setProducer('I-despise-pdf (offline)'); return doc.save({ useObjectStreams: true }); },
   };
@@ -73,7 +77,7 @@ const CSS_FAMILY: Record<Family, string> = {
   mono: 'ui-monospace, Menlo, Consolas, "Noto Sans Mono", monospace',
 };
 
-async function canvasBackend(page: PageSetup, scale = 2): Promise<Backend> {
+export async function canvasBackend(page: PageSetup, scale = 2): Promise<Backend> {
   const doc = await PDFDocument.create();
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(page.width * scale);
@@ -91,6 +95,7 @@ async function canvasBackend(page: PageSetup, scale = 2): Promise<Backend> {
     text: (t, x, y, s) => { ctx.font = css(s); ctx.fillStyle = s.color ?? '#111111'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, x, y); },
     rect: (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); },
     line: (x1, y1, x2, y2, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); },
+    image: async (b, mime, x, y, w, h) => { const bm = await createImageBitmap(new Blob([b as Uint8Array<ArrayBuffer>], { type: mime })); ctx.drawImage(bm, x, y, w, h); bm.close(); },
     newPage: async () => { await flush(); clear(); },
     finish: async () => { await flush(); canvas.width = canvas.height = 0; doc.setProducer('I-despise-pdf (offline)'); return doc.save({ useObjectStreams: true }); },
   };
@@ -166,6 +171,12 @@ export async function typeset(blocks: Block[], page: PageSetup, latin: boolean, 
     if (b.kind === 'break') { if (!empty) await breakPage(); continue; }
     if (b.kind === 'rule') { await ensure(14); be.line(left, y + 7, right, y + 7, '#c8ccd4', 0.75); y += 14; empty = false; continue; }
     if (b.kind === 'table') { await table(b); continue; }
+    if (b.kind === 'image') {
+      const k = Math.min(1, (right - left) / b.w, (bottom - page.margin) / b.h); const w = b.w * k, h = b.h * k;
+      if (!empty) y += 4; await ensure(h);
+      try { await be.image(b.bytes, b.mime, b.align === 'center' ? left + (right - left - w) / 2 : left, y, w, h); } catch { /* an unreadable picture is skipped */ }
+      y += h + 6; empty = false; continue;
+    }
 
     const indent = b.indent ?? 0;
     const x0 = left + indent + (b.quote ? 12 : 0) + (b.shade ? 6 : 0);
@@ -192,14 +203,18 @@ export async function typeset(blocks: Block[], page: PageSetup, latin: boolean, 
     const cols = Math.max(...b.rows.map((r) => r.length));
     if (!cols) return;
     const avail = right - left;
-    const natural = Array.from({ length: cols }, (_, c) => Math.min(avail * 0.6, Math.max(18, ...b.rows.slice(0, 200).map((r, ri) => be.measure(r[c] ?? '', ri === 0 && b.header ? bold : s) + pad * 2))));
+    const natural = Array.from({ length: cols }, (_, c) => Math.min(avail * 0.6, Math.max(18, ...b.rows.slice(0, 200).map((r, ri) => be.measure(r[c] ?? "", ri === 0 && b.header ? bold : s) + pad * 2 + 1))));
     const total = natural.reduce((a, v) => a + v, 0);
     let widths = natural;
     if (total > avail) {
-      // Shrink wide columns first, never below a readable minimum.
-      const min = Math.min(avail / cols, 40);
-      const k = (avail - min * cols) / Math.max(1, total - min * cols);
-      widths = natural.map((w) => min + Math.max(0, w - min) * k);
+      // Shrink wide columns first. Where it fits, keep each column at least as
+      // wide as its longest word, so short headers never break mid-word.
+      const word = Array.from({ length: cols }, (_, c) => Math.min(natural[c], Math.max(18, ...b.rows.slice(0, 200).flatMap((r, ri) => (r[c] ?? '').split(/\s+/).map((t) => be.measure(t, ri === 0 && b.header ? bold : s) + pad * 2)))));
+      const flat = Math.min(avail / cols, 40);
+      const mins = word.reduce((a, v) => a + v, 0) <= avail ? word : natural.map(() => flat);
+      const minSum = mins.reduce((a, v) => a + v, 0);
+      const k = (avail - minSum) / Math.max(1, total - minSum);
+      widths = natural.map((w, c) => mins[c] + Math.max(0, w - mins[c]) * k);
     }
     const lh = s.size * 1.3;
     const layoutRow = (r: string[], ri: number) => widths.map((w, c) => wrap(tokenize([{ text: r[c] ?? '', style: ri === 0 && b.header ? bold : s }], false), w - pad * 2, false));
